@@ -40,6 +40,7 @@ class DataExporter:
         image_name = []
         processed = []
         number_of_lines = []
+        pitch = []
         cd_average = []
         cd_std = []
         unbiased_LWR_fit = []
@@ -65,6 +66,7 @@ class DataExporter:
             processed.append(processed_image.processed)
             number_of_lines.append(processed_image.number_of_lines)
             image_name.append(processed_image.file_name)
+            pitch.append(processed_image.pitch_estimate)
             cd_average.append(processed_image.critical_dimension_estimate)
             cd_std.append(processed_image.critical_dimension_std_estimate)
             unbiased_LWR_fit.append(processed_image.unbiased_LWR_fit)
@@ -89,6 +91,7 @@ class DataExporter:
         processed.append("")
         number_of_lines.append(self.window.average_image.image.number_of_lines)
         image_name.append("Average")
+        pitch.append(self.window.average_image.image.pitch_estimate)
         cd_average.append(self.window.average_image.image.critical_dimension_estimate)
         cd_std.append(self.window.average_image.image.critical_dimension_std_estimate)
         unbiased_LWR_fit.append(self.window.average_image.image.unbiased_LWR_fit)
@@ -113,26 +116,27 @@ class DataExporter:
             "Processed": processed,
             "Name": image_name,
             "Number of lines": number_of_lines,
+            "Pitch": pitch,
             "CD Average ": cd_average,
             "CD std ": cd_std,
             "Unbiased LWR fit": unbiased_LWR_fit,
-            "Unbiased LWR": biased_LWR,
+            "Unbiased LWR": unbiased_LWR,
             "Biased LWR": biased_LWR,
             "Standard LWR": standard_LWR,
 
             "Unbiased LER fit": unbiased_LER_fit,
-            "Unbiased LER": biased_LER,
+            "Unbiased LER": unbiased_LER,
             "Biased LER": biased_LER,
             "Standard LER": standard_LER,
 
             "Standard leading-edge LER": standard_LER_leading,
             "Unbiased leading-edge LER fit": unbiased_LER_leading_fit,
-            "Unbiased leading-edge LER": biased_LER_leading,
+            "Unbiased leading-edge LER": unbiased_LER_leading,
             "Biased leading-edge LER": biased_LER_leading,
 
             "Standard trailing-edge LER": standard_LER_trailing,
             "Unbiased trailing-edge LER fit": unbiased_LER_trailing_fit,
-            "Unbiased trailing-edge LER": biased_LER_trailing,
+            "Unbiased trailing-edge LER": unbiased_LER_trailing,
             "Biased trailing-edge LER": biased_LER_trailing,
 
             "Line width HHCF": line_width_HHCF

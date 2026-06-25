@@ -1,5 +1,6 @@
 from pyqtgraph import PlotWidget
 from PyQt6 import QtWidgets
+from PyQt6.QtCore import Qt
 import pyqtgraph as pg
 import numpy as np
 
@@ -50,17 +51,21 @@ class ResultImagesManager(QtWidgets.QWidget):
         spikes_color = pg.mkColor(200, 0, 0)
         trailing_spikes_color = pg.mkColor(200, 200, 300)
         consolidation_color = pg.mkColor(200, 0, 200)
+        initial_guess_color = pg.mkColor(255, 165, 0)
         edge_pen = pg.mkPen(edge_color, width=3)
         trailing_edge_pen = pg.mkPen(trailing_edge_color, width=3)
         trailing_spikes_pen = pg.mkPen(trailing_spikes_color, width=5)
         spikes_pen = pg.mkPen(spikes_color, width=5)
         consolidation_pen = pg.mkPen(consolidation_color, width=5)
+        initial_guess_pen = pg.mkPen(initial_guess_color, width=2, style=Qt.PenStyle.DashLine)
         self._display_edges(image.consolidated_leading_edges, "Leading edges were not found", edge_pen, tab)
         self._display_edges(image.consolidated_trailing_edges, "Trailing edges were not found", trailing_edge_pen, tab)
+        #self._display_initial_guess(image.initial_leading_edges, image, initial_guess_pen, tab)
+        #self._display_initial_guess(image.initial_trailing_edges, image, initial_guess_pen, tab)
         #self._display_edges(image.leading_edges_spikes, "Leading edges spikes were not found", spikes_pen, tab)
         #self._display_edges(image.trailing_edges_spikes, "Trailing edges spikes were not found", trailing_spikes_pen, tab)
-        self._display_edges(image.leading_edges_consolidation, "Leading edges consolidation were not found", consolidation_pen, tab)
-        self._display_edges(image.trailing_edges_consolidation, "Trailing edges consolidation were not found", consolidation_pen, tab)
+        #self._display_edges(image.leading_edges_consolidation, "Leading edges consolidation were not found", consolidation_pen, tab)
+        #self._display_edges(image.trailing_edges_consolidation, "Trailing edges consolidation were not found", consolidation_pen, tab)
 
     def _display_edges(self, edges: np.ndarray, error_message: str, pen: str, tab: PlotWidget) -> None:
         """
@@ -79,6 +84,25 @@ class ResultImagesManager(QtWidgets.QWidget):
                 tab.addItem(edge_plot)
         else:
             self.window.show_error_message(error_message)
+
+    def _display_initial_guess(self, edge_positions: np.ndarray, image: Image, pen: str, tab: PlotWidget) -> None:
+        """
+        Helper function to draw the initial guess of the edge locations as vertical lines on the image,
+        before the edge fitting refines them into per-row profiles.
+
+        Args:
+            edge_positions (np.ndarray): The rough, single-position-per-line edge locations.
+            image (Image): The image object, used to determine the profile height.
+            pen (str): The pen for drawing the initial guess lines.
+        """
+
+        if edge_positions is not None and len(edge_positions) > 0:
+            profile_length = image.processed_image.shape[1]
+            y = np.arange(0, profile_length)
+            for position in edge_positions:
+                x = np.full(profile_length, position)
+                guess_plot = pg.PlotDataItem(x, y, pen=pen)
+                tab.addItem(guess_plot)
 
     def display_plot_on_metric_tab(self, image: Image) -> None:
         """

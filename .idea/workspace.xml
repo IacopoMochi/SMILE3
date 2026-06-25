@@ -4,15 +4,24 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-<<<<<<< Updated upstream
-    <list default="true" id="36f2b649-eb3a-4808-a688-dd549f40d43b" name="Changes" comment="fix: fix average image display on metric tab&#10;&#10;-previously displayed first image instead of average image">
+    <list default="true" id="be48f678-d31f-4db9-ac8d-93771af2e847" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/SMILE3.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/SMILE3.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/runConfigurations/main.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/runConfigurations/main.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/controllers/data_export_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/data_export_controller.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/controllers/main_window_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/main_window_controller.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/controllers/processing_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/processing_controller.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/controllers/table_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/table_controller.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/models/image_container.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/image_container.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/processors/image_processors.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/processors/image_processors.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/processors/parameters_collector.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/processors/parameters_collector.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/ui/window.ui" beforeDir="false" afterPath="$PROJECT_DIR$/app/ui/window.ui" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/utils/display_calculation_result_images.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/display_calculation_result_images.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/processors_tests/test_image_processors.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/processors_tests/test_image_processors.py" afterDir="false" />
     </list>
-=======
-    <list default="true" id="36f2b649-eb3a-4808-a688-dd549f40d43b" name="Changes" comment="fix: fix average image display on metric tab&#10;&#10;-previously displayed first image instead of average image" />
->>>>>>> Stashed changes
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -28,607 +37,79 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GitHubPullRequestSearchHistory">{
-  &quot;lastFilter&quot;: {
-    &quot;state&quot;: &quot;OPEN&quot;,
-    &quot;assignee&quot;: &quot;emiliaburdak&quot;
-  }
-}</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/IacopoMochi/SMILE3.git&quot;,
-    &quot;accountId&quot;: &quot;481bd879-2046-4e51-834a-4d5413ef4051&quot;
-  }
-}</component>
-  <component name="ProblemsViewState">
-    <option name="selectedTabId" value="DEPENDENCY_CHECKER_PROBLEMS_TAB" />
-  </component>
   <component name="ProjectColorInfo">{
-  &quot;associatedIndex&quot;: 7
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 2
 }</component>
-  <component name="ProjectId" id="2aEVcvjInYlIogtbeHtmN4G6ni4" />
-  <component name="ProjectLevelVcsManager" settingsEditedManually="true">
-    <ConfirmationsSetting value="2" id="Add" />
-  </component>
+  <component name="ProjectId" id="39M6qxo6VXRDy7k3k8ipYP9khIO" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ASKED_ADD_EXTERNAL_FILES&quot;: &quot;true&quot;,
-    &quot;Python tests.Python tests in controller_tests.executor&quot;: &quot;Run&quot;,
-    &quot;Python tests.Python tests in test_table_controller.py.executor&quot;: &quot;Run&quot;,
-    &quot;Python tests.Python tests in tests.executor&quot;: &quot;Run&quot;,
-    &quot;Python.InferenceTest.executor&quot;: &quot;Run&quot;,
-    &quot;Python.LS_image_simulation.executor&quot;: &quot;Run&quot;,
-    &quot;Python.Network.executor&quot;: &quot;Run&quot;,
-    &quot;Python.Robinson.executor&quot;: &quot;Run&quot;,
-    &quot;Python.Thresholding_hugh_test.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.contacts_simulator.executor&quot;: &quot;Run&quot;,
-    &quot;Python.hugh_transform.executor&quot;: &quot;Run&quot;,
-    &quot;Python.image_simulator.executor&quot;: &quot;Run&quot;,
-    &quot;Python.main (1).executor&quot;: &quot;Run&quot;,
-    &quot;Python.main.executor&quot;: &quot;Run&quot;,
-    &quot;Python.main_controller.executor&quot;: &quot;Run&quot;,
-    &quot;Python.smile_image_list_class.executor&quot;: &quot;Run&quot;,
-    &quot;Python.smile_lines_image_class.executor&quot;: &quot;Run&quot;,
-    &quot;Python.tes.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/iacopomochi/Documents/GitHub/SMILE3/app/Hugh&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.customizations&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Python.main.executor": "Run",
+    "Python.test_Qt.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "master",
+    "last_opened_file_path": "/Users/iacopo/Documents/GitHub/SMILE3",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
-      <recent name="$PROJECT_DIR$/app/Hugh" />
-      <recent name="$PROJECT_DIR$/app/DNN" />
+      <recent name="$PROJECT_DIR$" />
     </key>
-    <key name="MoveFile.RECENT_KEYS">
-      <recent name="$PROJECT_DIR$/app/DNN" />
-      <recent name="$PROJECT_DIR$/app/utils" />
-      <recent name="C:\Users\burdak_e\SMILE3\src\psd" />
-      <recent name="C:\Users\burdak_e\SMILE3\src\gui" />
-      <recent name="C:\Users\burdak_e\SMILE3\src\utils" />
-    </key>
-  </component>
-  <component name="RunManager" selected="Python.main (1)">
-    <configuration name="main (1)" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="SMILE3" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/app" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/app/main.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
-    <configuration name="main" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="SMILE3" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/main.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
-    <configuration name="Python tests in controller_tests" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
-      <module name="SMILE3" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/tests/controller_tests" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;$PROJECT_DIR$/tests/controller_tests&quot;" />
-      <option name="_new_targetType" value="&quot;PATH&quot;" />
-      <method v="2" />
-    </configuration>
-    <configuration name="Python tests in test_table_controller.py" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
-      <module name="SMILE3" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/tests/controller_tests" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;$PROJECT_DIR$/tests/controller_tests/test_table_controller.py&quot;" />
-      <option name="_new_targetType" value="&quot;PATH&quot;" />
-      <method v="2" />
-    </configuration>
-    <configuration name="Python tests in tests" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
-      <module name="SMILE3" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/tests" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;$PROJECT_DIR$/tests&quot;" />
-      <option name="_new_targetType" value="&quot;PATH&quot;" />
-      <method v="2" />
-    </configuration>
-    <list>
-      <item itemvalue="Python.main (1)" />
-      <item itemvalue="Python.main" />
-      <item itemvalue="Python tests.Python tests in controller_tests" />
-      <item itemvalue="Python tests.Python tests in test_table_controller.py" />
-      <item itemvalue="Python tests.Python tests in tests" />
-    </list>
-    <recent_temporary>
-      <list>
-        <item itemvalue="Python.main (1)" />
-        <item itemvalue="Python tests.Python tests in controller_tests" />
-        <item itemvalue="Python tests.Python tests in test_table_controller.py" />
-        <item itemvalue="Python tests.Python tests in tests" />
-        <item itemvalue="Python.main" />
-      </list>
-    </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-48aec45f0201-746f403e7f0c-com.jetbrains.pycharm.community.sharedIndexes.bundled-PC-241.17011.127" />
+        <option value="bundled-python-sdk-c59985aa861c-c2ffad84badb-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-261.24374.152" />
       </set>
     </attachedChunks>
   </component>
-  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="36f2b649-eb3a-4808-a688-dd549f40d43b" name="Changes" comment="" />
-      <created>1703883807467</created>
+      <changelist id="be48f678-d31f-4db9-ac8d-93771af2e847" name="Changes" comment="" />
+      <created>1770493786404</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1703883807467</updated>
-      <workItem from="1718881550110" duration="1562000" />
-      <workItem from="1719815564685" duration="1125000" />
-      <workItem from="1719999616305" duration="822000" />
-      <workItem from="1720077788045" duration="4646000" />
+      <updated>1770493786404</updated>
     </task>
-    <task id="LOCAL-00001" summary="Add gitignore">
-      <option name="closed" value="true" />
-      <created>1715884877831</created>
-      <option name="number" value="00001" />
-      <option name="presentableId" value="LOCAL-00001" />
-      <option name="project" value="LOCAL" />
-      <updated>1715884877831</updated>
-    </task>
-    <task id="LOCAL-00002" summary="chore: add requirements.txt for dependencies">
-      <option name="closed" value="true" />
-      <created>1715936125563</created>
-      <option name="number" value="00002" />
-      <option name="presentableId" value="LOCAL-00002" />
-      <option name="project" value="LOCAL" />
-      <updated>1715936125563</updated>
-    </task>
-    <task id="LOCAL-00003" summary="chore: add docker file">
-      <option name="closed" value="true" />
-      <created>1715946093262</created>
-      <option name="number" value="00003" />
-      <option name="presentableId" value="LOCAL-00003" />
-      <option name="project" value="LOCAL" />
-      <updated>1715946093262</updated>
-    </task>
-    <task id="LOCAL-00004" summary="chore: add docker compose file">
-      <option name="closed" value="true" />
-      <created>1715956588567</created>
-      <option name="number" value="00004" />
-      <option name="presentableId" value="LOCAL-00004" />
-      <option name="project" value="LOCAL" />
-      <updated>1715956588567</updated>
-    </task>
-    <task id="LOCAL-00005" summary="chore: update versions">
-      <option name="closed" value="true" />
-      <created>1715956781272</created>
-      <option name="number" value="00005" />
-      <option name="presentableId" value="LOCAL-00005" />
-      <option name="project" value="LOCAL" />
-      <updated>1715956781272</updated>
-    </task>
-    <task id="LOCAL-00006" summary="setup: create directory and file structure for upcoming function refactoring">
-      <option name="closed" value="true" />
-      <created>1716369069287</created>
-      <option name="number" value="00006" />
-      <option name="presentableId" value="LOCAL-00006" />
-      <option name="project" value="LOCAL" />
-      <updated>1716369069287</updated>
-    </task>
-    <task id="LOCAL-00007" summary="refactor: separate the load_image function from the SmileLinesImage class and place it in new, dedicated ImageLoader class.">
-      <option name="closed" value="true" />
-      <created>1716378990988</created>
-      <option name="number" value="00007" />
-      <option name="presentableId" value="LOCAL-00007" />
-      <option name="project" value="LOCAL" />
-      <updated>1716378990988</updated>
-    </task>
-    <task id="LOCAL-00008" summary="wip">
-      <option name="closed" value="true" />
-      <created>1716386097770</created>
-      <option name="number" value="00008" />
-      <option name="presentableId" value="LOCAL-00008" />
-      <option name="project" value="LOCAL" />
-      <updated>1716386097770</updated>
-    </task>
-    <task id="LOCAL-00009" summary="refactor: pre_processing function was refactored to PreProcessor class in processors.py file&#10;&#10;- pre_processing function() has been divided to smaller functions &#10;&#10;- PreProcessorsResult dataclass has been introduced for better readability">
-      <option name="closed" value="true" />
-      <created>1716446529663</created>
-      <option name="number" value="00009" />
-      <option name="presentableId" value="LOCAL-00009" />
-      <option name="project" value="LOCAL" />
-      <updated>1716446529663</updated>
-    </task>
-    <task id="LOCAL-00010" summary="refactor: pre_processing function was refactored to PreProcessor class in processors.py file&#10;&#10;- pre_processing function() has been divided to smaller functions &#10;&#10;- PreProcessorsResult dataclass has been introduced for better readability">
-      <option name="closed" value="true" />
-      <created>1716458748500</created>
-      <option name="number" value="00010" />
-      <option name="presentableId" value="LOCAL-00010" />
-      <option name="project" value="LOCAL" />
-      <updated>1716458748500</updated>
-    </task>
-    <task id="LOCAL-00011" summary="refactor: find_edges function was refactored to EdgeDetector class in processors.py file&#10;&#10;- find_edges function() has been divided to smaller functions &#10;&#10;- EdgeDetectorResult dataclass has been introduced for better readability">
-      <option name="closed" value="true" />
-      <created>1716461388163</created>
-      <option name="number" value="00011" />
-      <option name="presentableId" value="LOCAL-00011" />
-      <option name="project" value="LOCAL" />
-      <updated>1716461388163</updated>
-    </task>
-    <task id="LOCAL-00012" summary="wip">
-      <option name="closed" value="true" />
-      <created>1716469756606</created>
-      <option name="number" value="00012" />
-      <option name="presentableId" value="LOCAL-00012" />
-      <option name="project" value="LOCAL" />
-      <updated>1716469756606</updated>
-    </task>
-    <task id="LOCAL-00013" summary="chore: change function name">
-      <option name="closed" value="true" />
-      <created>1716792865063</created>
-      <option name="number" value="00013" />
-      <option name="presentableId" value="LOCAL-00013" />
-      <option name="project" value="LOCAL" />
-      <updated>1716792865063</updated>
-    </task>
-    <task id="LOCAL-00014" summary="refactor: Centralize SmileLineImage data access through constructor injection&#10;&#10;- Refactored all processing functions to be classes with SmileLineImage dependency injection.&#10;- Updated SmileLineImage class to serve as a container class for shared attributes.&#10;- Functions now access and modify SmileLineImage attributes directly, improving coherence and reducing argument passing.&#10;- Enhanced maintainability by centralizing data access and manipulation through SmileLineImage.">
-      <option name="closed" value="true" />
-      <created>1716815324441</created>
-      <option name="number" value="00014" />
-      <option name="presentableId" value="LOCAL-00014" />
-      <option name="project" value="LOCAL" />
-      <updated>1716815324441</updated>
-    </task>
-    <task id="LOCAL-00015" summary="refactor: Centralize SmileLineImage data access through constructor injection&#10;&#10;- Refactored all processing functions to be classes with SmileLineImage dependency injection.&#10;- Updated SmileLineImage class to serve as a container class for shared attributes.&#10;- Functions now access and modify SmileLineImage attributes directly, improving coherence and reducing argument passing.&#10;- Enhanced maintainability by centralizing data access and manipulation through SmileLineImage.">
-      <option name="closed" value="true" />
-      <created>1716815571319</created>
-      <option name="number" value="00015" />
-      <option name="presentableId" value="LOCAL-00015" />
-      <option name="project" value="LOCAL" />
-      <updated>1716815571319</updated>
-    </task>
-    <task id="LOCAL-00016" summary="refactor: Centralize SmileLineImage data access through constructor injection&#10;&#10;- Refactored all processing functions to be classes with SmileLineImage dependency injection.&#10;- Updated SmileLineImage class to serve as a container class for shared attributes.&#10;- Functions now access and modify SmileLineImage attributes directly, improving coherence and reducing argument passing.&#10;- Enhanced maintainability by centralizing data access and manipulation through SmileLineImage.">
-      <option name="closed" value="true" />
-      <created>1716818442908</created>
-      <option name="number" value="00016" />
-      <option name="presentableId" value="LOCAL-00016" />
-      <option name="project" value="LOCAL" />
-      <updated>1716818442908</updated>
-    </task>
-    <task id="LOCAL-00017" summary="wip">
-      <option name="closed" value="true" />
-      <created>1716895123013</created>
-      <option name="number" value="00017" />
-      <option name="presentableId" value="LOCAL-00017" />
-      <option name="project" value="LOCAL" />
-      <updated>1716895123013</updated>
-    </task>
-    <task id="LOCAL-00018" summary="wip">
-      <option name="closed" value="true" />
-      <created>1716896519064</created>
-      <option name="number" value="00018" />
-      <option name="presentableId" value="LOCAL-00018" />
-      <option name="project" value="LOCAL" />
-      <updated>1716896519064</updated>
-    </task>
-    <task id="LOCAL-00019" summary="refactor: isolate folder_loader function from load_lines_image">
-      <option name="closed" value="true" />
-      <created>1716982659723</created>
-      <option name="number" value="00019" />
-      <option name="presentableId" value="LOCAL-00019" />
-      <option name="project" value="LOCAL" />
-      <updated>1716982659723</updated>
-    </task>
-    <task id="LOCAL-00020" summary="refactor: isolate add_new_row function from load_lines_image and change variable name from cnt to image_id">
-      <option name="closed" value="true" />
-      <created>1716983674208</created>
-      <option name="number" value="00020" />
-      <option name="presentableId" value="LOCAL-00020" />
-      <option name="project" value="LOCAL" />
-      <updated>1716983674208</updated>
-    </task>
-    <task id="LOCAL-00021" summary="refactor: isolate get_fit_function from gather_parameters">
-      <option name="closed" value="true" />
-      <created>1716987502696</created>
-      <option name="number" value="00021" />
-      <option name="presentableId" value="LOCAL-00021" />
-      <option name="project" value="LOCAL" />
-      <updated>1716987502696</updated>
-    </task>
-    <task id="LOCAL-00022" summary="refactor: isolate functions from display_lines_data for modularity and readability.&#10;&#10;- isolated functions clear_plot_items, display_image_on_parameters_tab, display_image_on_lines_tab, display_profiles, display_histogram, display_psd">
-      <option name="closed" value="true" />
-      <created>1716991902951</created>
-      <option name="number" value="00022" />
-      <option name="presentableId" value="LOCAL-00022" />
-      <option name="project" value="LOCAL" />
-      <updated>1716991902951</updated>
-    </task>
-    <task id="LOCAL-00023" summary="refactor: apply merge">
-      <option name="closed" value="true" />
-      <created>1718881857058</created>
-      <option name="number" value="00023" />
-      <option name="presentableId" value="LOCAL-00023" />
-      <option name="project" value="LOCAL" />
-      <updated>1718881857058</updated>
-    </task>
-    <task id="LOCAL-00024" summary="fix: fix average image display on metric tab&#10;&#10;-previously displayed first image instead of average image">
-      <option name="closed" value="true" />
-      <created>1718888803531</created>
-      <option name="number" value="00024" />
-      <option name="presentableId" value="LOCAL-00024" />
-      <option name="project" value="LOCAL" />
-      <updated>1718888803531</updated>
-    </task>
-    <option name="localTasksCounter" value="25" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
-  <component name="Vcs.Log.Tabs.Properties">
-    <option name="RECENT_FILTERS">
-      <map>
-        <entry key="Branch">
-          <value>
-            <list>
-              <RecentGroup>
-                <option name="FILTER_VALUES">
-                  <option value="origin/refactor-part-1" />
-                </option>
-              </RecentGroup>
-              <RecentGroup>
-                <option name="FILTER_VALUES">
-                  <option value="wip-init-not-working-yet" />
-                </option>
-              </RecentGroup>
-              <RecentGroup>
-                <option name="FILTER_VALUES">
-                  <option value="refactor-part-1" />
-                </option>
-              </RecentGroup>
-              <RecentGroup>
-                <option name="FILTER_VALUES">
-                  <option value="HEAD" />
-                </option>
-              </RecentGroup>
-              <RecentGroup>
-                <option name="FILTER_VALUES">
-                  <option value="origin/master" />
-                </option>
-              </RecentGroup>
-              <RecentGroup>
-                <option name="FILTER_VALUES">
-                  <option value="master" />
-                </option>
-              </RecentGroup>
-            </list>
-          </value>
-        </entry>
-      </map>
-    </option>
-    <option name="TAB_STATES">
-      <map>
-        <entry key="MAIN">
-          <value>
-            <State />
-          </value>
-        </entry>
-      </map>
-    </option>
-  </component>
-  <component name="VcsManagerConfiguration">
-    <option name="ADD_EXTERNAL_FILES_SILENTLY" value="true" />
-    <MESSAGE value="Add gitignore" />
-    <MESSAGE value="chore: add requirements.txt for dependencies" />
-    <MESSAGE value="chore: add docker file" />
-    <MESSAGE value="chore: add docker compose file" />
-    <MESSAGE value="chore: update versions" />
-    <MESSAGE value="setup: create directory and file structure for upcoming function refactoring" />
-    <MESSAGE value="refactor: separate the load_image function from the SmileLinesImage class and place it in new, dedicated ImageLoader class." />
-    <MESSAGE value="refactor: pre_processing function was refactored to PreProcessor class in processors.py file&#10;&#10;- pre_processing function() has been divided to smaller functions &#10;&#10;- PreProcessorsResult dataclass has been introduced for better readability" />
-    <MESSAGE value="refactor: Move processing functions to processors.py file and add classes&#10;- functions has been moved from SmileLinesImage and wasn't transformed properly yet&#10;- as next step passed parameters should be adjusted same as the constructor from original class" />
-    <MESSAGE value="wip1" />
-    <MESSAGE value="refactor: find_edges function was refactored to EdgeDetector class in processors.py file&#10;&#10;- find_edges function() has been divided to smaller functions &#10;&#10;- EdgeDetectorResult dataclass has been introduced for better readability" />
-    <MESSAGE value="chore: change function name" />
-    <MESSAGE value="refactor: Centralize SmileLineImage data access through constructor injection&#10;&#10;- Refactored all processing functions to be classes with SmileLineImage dependency injection.&#10;- Updated SmileLineImage class to serve as a container class for shared attributes.&#10;- Functions now access and modify SmileLineImage attributes directly, improving coherence and reducing argument passing.&#10;- Enhanced maintainability by centralizing data access and manipulation through SmileLineImage." />
-    <MESSAGE value="wip" />
-    <MESSAGE value="refactor: isolate folder_loader function from load_lines_image" />
-    <MESSAGE value="refactor: isolate add_new_row function from load_lines_image and change variable name from cnt to image_id" />
-    <MESSAGE value="refactor: isolate get_fit_function from gather_parameters" />
-    <MESSAGE value="refactor: isolate functions from display_lines_data for modularity and readability.&#10;&#10;- isolated functions clear_plot_items, display_image_on_parameters_tab, display_image_on_lines_tab, display_profiles, display_histogram, display_psd" />
-    <MESSAGE value="refactor: apply merge" />
-    <MESSAGE value="fix: fix average image display on metric tab&#10;&#10;-previously displayed first image instead of average image" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix: fix average image display on metric tab&#10;&#10;-previously displayed first image instead of average image" />
-  </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/src/gui/main_window.py</url>
-          <line>131</line>
-          <option name="timeStamp" value="11" />
+          <url>file://$PROJECT_DIR$/app/processors/image_processors.py</url>
+          <line>111</line>
+          <option name="timeStamp" value="8" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/controllers/data_export_controller.py</url>
-          <line>60</line>
-          <option name="timeStamp" value="24" />
+          <url>file://$PROJECT_DIR$/app/processors/image_processors.py</url>
+          <line>545</line>
+          <option name="timeStamp" value="16" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/DNN/InferenceTest.py</url>
-          <line>36</line>
-          <option name="timeStamp" value="69" />
+          <url>file://$PROJECT_DIR$/app/processors/image_processors.py</url>
+          <line>829</line>
+          <option name="timeStamp" value="17" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/Hugh/Thresholding_hugh_test.py</url>
-          <line>23</line>
-          <option name="timeStamp" value="73" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/Hugh/Thresholding_hugh_test.py</url>
-          <line>24</line>
-          <option name="timeStamp" value="74" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/Hugh/Thresholding_hugh_test.py</url>
-          <line>14</line>
-          <option name="timeStamp" value="75" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/Hugh/Thresholding_hugh_test.py</url>
-          <line>15</line>
-          <option name="timeStamp" value="76" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/Hugh/Thresholding_hugh_test.py</url>
-          <line>17</line>
-          <option name="timeStamp" value="77" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/Hugh/Thresholding_hugh_test.py</url>
-          <line>37</line>
-          <option name="timeStamp" value="78" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/utils/display_calculation_result_images.py</url>
-<<<<<<< Updated upstream
-          <line>134</line>
-=======
-          <line>194</line>
->>>>>>> Stashed changes
-          <option name="timeStamp" value="83" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/utils/display_calculation_result_images.py</url>
-<<<<<<< Updated upstream
-          <line>135</line>
-=======
-          <line>195</line>
-          <option name="timeStamp" value="84" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/utils/display_calculation_result_images.py</url>
-          <line>196</line>
-          <option name="timeStamp" value="85" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/utils/display_calculation_result_images.py</url>
-          <line>197</line>
-          <option name="timeStamp" value="86" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/utils/display_calculation_result_images.py</url>
-          <line>198</line>
-          <option name="timeStamp" value="87" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/utils/display_calculation_result_images.py</url>
-          <line>199</line>
-          <option name="timeStamp" value="88" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/utils/display_calculation_result_images.py</url>
-          <line>200</line>
-          <option name="timeStamp" value="89" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/utils/display_calculation_result_images.py</url>
-          <line>201</line>
-          <option name="timeStamp" value="90" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/utils/display_calculation_result_images.py</url>
-          <line>202</line>
->>>>>>> Stashed changes
-          <option name="timeStamp" value="91" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/app/utils/display_calculation_result_images.py</url>
-<<<<<<< Updated upstream
-          <line>136</line>
-=======
-          <line>203</line>
->>>>>>> Stashed changes
-          <option name="timeStamp" value="92" />
+          <url>file://$PROJECT_DIR$/app/processors/image_processors.py</url>
+          <line>830</line>
+          <option name="timeStamp" value="18" />
         </line-breakpoint>
       </breakpoints>
-      <default-breakpoints>
-        <breakpoint type="python-exception">
-          <properties notifyOnTerminate="true" exception="BaseException">
-            <option name="notifyOnTerminate" value="true" />
-          </properties>
-        </breakpoint>
-      </default-breakpoints>
     </breakpoint-manager>
-  </component>
-  <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/SMILE3$main__1_.coverage" NAME="main (1) Coverage Results" MODIFIED="1720083186265" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app" />
-    <SUITE FILE_PATH="coverage/SMILE3$main.coverage" NAME="main Coverage Results" MODIFIED="1718881722367" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
-    <SUITE FILE_PATH="coverage/SMILE3$.coverage" NAME=" Coverage Results" MODIFIED="1718956807244" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/tests/controller_tests" />
-    <SUITE FILE_PATH="coverage/SMILE3$tes.coverage" NAME="tes Coverage Results" MODIFIED="1717428039118" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src" />
   </component>
 </project>

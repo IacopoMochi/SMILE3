@@ -16,6 +16,7 @@ def gather_parameters(window, image: Image) -> None:
     parameters = {'Threshold': np.double(window.threshold_line_edit.text()),
                   'MinPeakDistance': np.double(window.minPeakDistance_line_edit.text()),
                   'MinPeakProminence': np.double(window.minPeakProminence_line_edit.text()),
+                  'ProfileSmoothingSigma': np.double(window.profileSmoothingSigma_line_edit.text()),
                   #'PixelSize': np.double(window.pixelSize_line_edit.text()),
                   'PixelSize': image.pixel_size,
                   'X1': np.double(window.X1.text()),
@@ -36,7 +37,8 @@ def gather_parameters(window, image: Image) -> None:
                   'Correlation_length': np.double(window.correlation_length.text()),
                   'Alpha': np.double(window.alpha.text()),
                   'PSD_model': window.PSD_model.currentText(),
-                  'Spike_Threshold': int(window.MaxEdgeSpike.text())
+                  'Spike_Threshold': int(window.MaxEdgeSpike.text()),
+                  'SaveDiagnostics': window.execute_diagnostics.isChecked()
                   }
     image.parameters = parameters
 

@@ -430,6 +430,16 @@
                 </property>
                </widget>
               </item>
+              <item>
+               <widget class="QPushButton" name="auto_threshold_button">
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="text">
+                 <string>Auto Threshold</string>
+                </property>
+               </widget>
+              </item>
              </layout>
             </item>
            </layout>
@@ -490,8 +500,16 @@
               <string>Unbiased LWR fit</string>
              </property>
             </column>
-            <column/>
-            <column/>
+            <column>
+             <property name="text">
+              <string>Unbiased LER</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Unbiased LER fit</string>
+             </property>
+            </column>
             <column/>
             <column/>
             <column/>
@@ -677,7 +695,7 @@
                   <item row="0" column="1">
                    <widget class="QLineEdit" name="X1">
                     <property name="text">
-                     <string>100</string>
+                     <string>32</string>
                     </property>
                    </widget>
                   </item>
@@ -705,21 +723,21 @@
                   <item row="1" column="1">
                    <widget class="QLineEdit" name="X2">
                     <property name="text">
-                     <string>1100</string>
+                     <string>1238</string>
                     </property>
                    </widget>
                   </item>
                   <item row="2" column="1">
                    <widget class="QLineEdit" name="Y1">
                     <property name="text">
-                     <string>100</string>
+                     <string>75</string>
                     </property>
                    </widget>
                   </item>
                   <item row="3" column="1">
                    <widget class="QLineEdit" name="Y2">
                     <property name="text">
-                     <string>900</string>
+                     <string>927</string>
                     </property>
                    </widget>
                   </item>
@@ -766,15 +784,15 @@
                     <property name="text">
                      <string>Positive</string>
                     </property>
+                    <property name="checked">
+                     <bool>true</bool>
+                    </property>
                    </widget>
                   </item>
                   <item>
                    <widget class="QRadioButton" name="tone_negative_radiobutton">
                     <property name="text">
                      <string>Negative</string>
-                    </property>
-                    <property name="checked">
-                     <bool>true</bool>
                     </property>
                    </widget>
                   </item>
@@ -963,6 +981,9 @@
                </item>
                <item row="5" column="1">
                 <widget class="QComboBox" name="SEM_model">
+                 <property name="currentIndex">
+                  <number>1</number>
+                 </property>
                  <item>
                   <property name="text">
                    <string>Generic</string>
@@ -978,6 +999,20 @@
                    <string>Zeiss</string>
                   </property>
                  </item>
+                </widget>
+               </item>
+               <item row="6" column="0">
+                <widget class="QLabel" name="label_29">
+                 <property name="text">
+                  <string>Profile smoothing sigma</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="6" column="1">
+                <widget class="QLineEdit" name="profileSmoothingSigma_line_edit">
+                 <property name="text">
+                  <string>4</string>
+                 </property>
                 </widget>
                </item>
               </layout>
@@ -1086,6 +1121,12 @@
           </item>
           <item>
            <widget class="QGroupBox" name="ExpertSettings">
+            <property name="minimumSize">
+             <size>
+              <width>230</width>
+              <height>155</height>
+             </size>
+            </property>
             <property name="title">
              <string>Expert settings</string>
             </property>
@@ -1165,6 +1206,19 @@
              </property>
              <property name="text">
               <string>0.125</string>
+             </property>
+            </widget>
+            <widget class="QCheckBox" name="execute_diagnostics">
+             <property name="geometry">
+              <rect>
+               <x>20</x>
+               <y>120</y>
+               <width>203</width>
+               <height>20</height>
+              </rect>
+             </property>
+             <property name="text">
+              <string>Save diagnostics</string>
              </property>
             </widget>
            </widget>

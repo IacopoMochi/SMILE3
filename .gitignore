@@ -292,3 +292,7 @@ pyrightconfig.json
 
 .idea/misc.xml
 .idea/vcs.xml
+
+# macOS metadata
+.DS_Store
+**/.DS_Store

@@ -1,12 +1,14 @@
 from typing import Callable, Union, Tuple, Any, Iterable
 
+# from matplotlib import pyplot as plt
+
 from numpy import ndarray
 from scipy.optimize import minimize, Bounds
-from scipy.signal import medfilt2d, filtfilt, butter, find_peaks
+from scipy.signal import medfilt2d, find_peaks
 import numpy as np
 from skimage.transform import radon, rotate
 from scipy.optimize import curve_fit
-from scipy.ndimage import histogram
+from scipy.ndimage import histogram, gaussian_filter1d
 from copy import deepcopy, copy
 
 from app.utils.poly import _poly11, poly11, binary_image_histogram_model, gaussian_profile
@@ -14,6 +16,7 @@ from app.utils.psd import Palasantzas_2_minimize, Palasantzas_2_beta, Palasantza
 from app.utils.hhcf import hhcf_, hhcf_minimize
 
 from app.utils.processors_service import edge_consolidation, edge_mean_subtraction
+from app.utils.edge_fit_diagnostics import save_preprocessing_diagnostic_plot
 
 class PreProcessor:
     """
@@ -30,7 +33,8 @@ class PreProcessor:
         x1, x2 = int(self.image.parameters["X1"]), int(self.image.parameters["X2"])
         y1, y2 = int(self.image.parameters["Y1"]), int(self.image.parameters["Y2"])
 
-        image_cropped = self.image.image[x1:x2, y1:y2]
+        image = self.image.image.astype(np.float64)
+        image_cropped = image[x1:x2, y1:y2]
         theta = np.linspace(85.0, 95.0, 50, endpoint=False)
         radius = np.min(np.array(image_cropped.shape)) / 2 - 2
         dim1, dim2 = image_cropped.shape
@@ -43,7 +47,8 @@ class PreProcessor:
         R = np.sum(np.power(sinogram, 2), 0)
         max_id = np.argmax(R)
 
-        rotated_image = rotate(self.image.image, -float(theta[max_id]) + 90, order=0)
+        # order=0 (nearest-neighbor) keeps pixel values exact and avoids resampling artifacts
+        rotated_image = rotate(image, -float(theta[max_id]) + 90, order=0, preserve_range=True)
         image_rotated_cropped = rotated_image[x1:x2, y1:y2]
         return image_rotated_cropped
 
@@ -75,17 +80,16 @@ class PreProcessor:
         Normalizes the image.
         """
         #image = self.remove_brightness_gradient()
+        image_original = self.image.image
         image = self.crop_and_rotate_image()
-        filtered_image = medfilt2d(image, [5, 5])
-        image_max = np.max(filtered_image)
-        image_min = np.min(filtered_image)
+
+        image_mean = np.mean(medfilt2d(image, kernel_size=3))
+        image_max = np.mean(image[image > image_mean])
+        image_min = np.mean(image[image < image_mean])
         image_normalized = (image - image_min) / (image_max - image_min)
-        # f, (ax1, ax2, ax3) = plt.subplots(1, 3, sharey=True)
-        # ax1.imshow(image)
-        # ax3.plot(histogram(filtered_image,image_min,image_max,100))
-        # ax2.imshow(filtered_image)
-        #
-        # plt.show()
+        image_normalized[image_normalized < 0] = 0
+        if self.image.parameters["SaveDiagnostics"]:
+            save_preprocessing_diagnostic_plot(self.image, image_original, image, image_normalized)
         self.image.processed_image = image_normalized
 
     def calculate_histogram_parameters(self) -> None:
@@ -100,19 +104,95 @@ class PreProcessor:
         self.image.intensity_histogram = nonzero_histogram_values
         self.image.intensity_values = nonzero_intensity
 
-        max_index = np.argmax(self.image.intensity_histogram)
-        max_value = self.image.intensity_histogram[max_index]
-        low_bounds = [0, 0, 0.01, 0, 0.01, 0.01, 0, 0, 0.01]
-        high_bounds = [max_value, 1, 1, max_value, 1, 1, max_value, 1, 2]
-        beta0 = (max_value, 0.5, 0.1, max_value, 0.50, 0.1, 1, 0.5, 0.1)
-        beta, _ = curve_fit(
-            binary_image_histogram_model,
-            self.image.intensity_values,
-            self.image.intensity_histogram,
-            p0=beta0,
-            bounds=(low_bounds, high_bounds),
-            maxfev=100000,
+        max_value = np.max(histogram_values)
+
+        # Smooth histogram before peak detection to suppress noise
+        smooth_window = max(3, len(histogram_values) // 25)
+        smoothed = np.convolve(histogram_values, np.ones(smooth_window) / smooth_window, mode='same')
+
+        # Detect peaks in the smoothed histogram
+        min_peak_distance = max(8, len(smoothed) // 20)
+        peak_indices, _ = find_peaks(
+            smoothed,
+            height=0.05 * max_value,
+            distance=min_peak_distance,
+            prominence=0.02 * max_value,
         )
+
+        # Keep the 3 tallest peaks, sorted by position
+        if len(peak_indices) > 3:
+            top3 = np.argsort(smoothed[peak_indices])[-3:]
+            peak_indices = np.sort(peak_indices[top3])
+
+        n_peaks = len(peak_indices)
+
+        def _width_estimate(hist, idx):
+            # Estimate Gaussian width from FWHM around the peak.
+            # Model uses exp(-((x-mu)/w)^2) so FWHM = 2*sqrt(ln(2))*w.
+            half_max = hist[idx] / 2
+            left, right = idx, idx
+            while left > 0 and hist[left] > half_max:
+                left -= 1
+            while right < len(hist) - 1 and hist[right] > half_max:
+                right += 1
+            fwhm = (right - left) / len(hist)
+            return max(fwhm / (2.0 * np.sqrt(np.log(2.0))), 0.01)
+
+        # Build data-driven initial guess from detected peaks
+        if n_peaks >= 3:
+            beta0 = tuple(
+                v for i in peak_indices
+                for v in (float(smoothed[i]), float(intensity[i]), _width_estimate(smoothed, i))
+            )
+        elif n_peaks == 2:
+            i0, i2 = peak_indices[0], peak_indices[1]
+            i1 = (i0 + i2) // 2
+            beta0 = (
+                float(smoothed[i0]), float(intensity[i0]), _width_estimate(smoothed, i0),
+                float(smoothed[i1]), float(intensity[i1]), _width_estimate(smoothed, i1),
+                float(smoothed[i2]), float(intensity[i2]), _width_estimate(smoothed, i2),
+            )
+        elif n_peaks == 1:
+            i0 = peak_indices[0]
+            mu = float(intensity[i0])
+            beta0 = (
+                float(smoothed[i0]), mu, _width_estimate(smoothed, i0),
+                max_value / 2, float(np.clip(mu + 0.3, 0.05, 0.95)), 0.1,
+                max_value / 3, float(np.clip(mu - 0.3, 0.05, 0.95)), 0.1,
+            )
+        else:
+            beta0 = (max_value / 2, 0.2, 0.1, max_value / 2, 0.8, 0.1, max_value / 2, 0.5, 0.1)
+
+        low_bounds = [0, 0, 0.005, 0, 0, 0.005, 0, 0, 0.005]
+        high_bounds = [max_value * 1.5, 1, 1, max_value * 1.5, 1, 1, max_value * 1.5, 1, 2]
+
+        # Ensure initial guess is within bounds
+        beta0 = tuple(np.clip(v, low_bounds[i], high_bounds[i]) for i, v in enumerate(beta0))
+
+        # Try robust bounded methods; fall back to initial guess if both fail
+        beta = None
+        for method in ('trf', 'dogbox'):
+            try:
+                result, _ = curve_fit(
+                    binary_image_histogram_model,
+                    self.image.intensity_values,
+                    self.image.intensity_histogram,
+                    p0=beta0,
+                    bounds=(low_bounds, high_bounds),
+                    maxfev=100000,
+                    method=method,
+                )
+                beta = result
+                break
+            except RuntimeError:
+                continue
+
+        if beta is None:
+            beta = np.array(beta0)
+
+        # Ensure Gaussians are ordered by center position (low → medium → high)
+        order = np.argsort([beta[1], beta[4], beta[7]])
+        beta = np.concatenate([beta[int(i) * 3:int(i) * 3 + 3] for i in order])
 
         self.image.intensity_histogram_gaussian_fit_parameters = beta
         self.image.intensity_histogram_low = gaussian_profile(intensity, *beta[0:3])
@@ -131,9 +211,15 @@ class EdgeDetector:
     def __init__(self, image):
         self.image = image
 
-    def edge_detection(self, new_edges: np.ndarray, edges_profiles: np.ndarray) -> np.ndarray:
+    def edge_detection(self, new_edges: np.ndarray, edges_profiles: np.ndarray,
+                        edge_label: str = None) -> np.ndarray:
         """
         Detects edges using polynomial, linear, threshold, or bright edge fitting.
+
+        Args:
+            edge_label: when given (e.g. "leading"/"trailing"), the fit data for the middle
+                row of the central line is recorded on self.image.edge_fit_diagnostics[edge_label]
+                for later diagnostic plotting.
         """
 
         cnt = -1
@@ -143,9 +229,12 @@ class EdgeDetector:
         if self.image.parameters["EdgeSearchMethodRange"]:
             edge_range = self.image.parameters["EdgeRange"]
         elif self.image.parameters["EdgeSearchMethodCDFraction"]:
-            edge_range = np.round(self.image.parameters["CDFraction"] * self.image.pitch_estimate/2)
+            edge_range = np.round(self.image.parameters["CDFraction"] * self.image.pitch_estimate / 2)
 
         #print(edge_range)
+
+        central_line_index = (len(new_edges) - 1) // 2
+        middle_row = image_size[1] // 2
 
         for edge in new_edges:
             cnt = cnt + 1
@@ -154,8 +243,12 @@ class EdgeDetector:
                 segment_end = int(np.min([edge + edge_range, image_size[0]]))
                 x = np.arange(segment_start, segment_end)
                 segment = self.image.processed_image[segment_start:segment_end, row]
+                capture_diagnostic = (
+                    edge_label is not None and cnt == central_line_index and row == middle_row
+                )
                 if self.image.parameters["Edge_fit_function"] == "polynomial":
                     p = np.polyfit(x, segment, 4)
+                    fit_coefficients = p.copy() if capture_diagnostic else None
                     p[-1] = p[-1] - np.double(self.image.parameters["Threshold"])
                     r = np.roots(p)
                     r = r[np.imag(r) == 0]
@@ -169,9 +262,15 @@ class EdgeDetector:
                         else:
                             edge_position = r
                         edges_profiles[cnt, row] = edge_position
+                    if capture_diagnostic:
+                        self._record_edge_fit_diagnostic(
+                            edge_label, cnt, row, x, segment, fit_coefficients, "polynomial",
+                            edges_profiles[cnt, row]
+                        )
 
                 elif self.image.parameters["Edge_fit_function"] == "linear":
                     p = np.polyfit(x, segment, 1)
+                    fit_coefficients = p.copy() if capture_diagnostic else None
                     p[-1] = p[-1] - np.double(self.image.parameters["Threshold"])
                     r = np.roots(p)
                     r = r[np.imag(r) == 0]
@@ -183,37 +282,74 @@ class EdgeDetector:
                         else:
                             edge_position = r
                         edges_profiles[cnt, row] = np.real(edge_position)
+                    if capture_diagnostic:
+                        self._record_edge_fit_diagnostic(
+                            edge_label, cnt, row, x, segment, fit_coefficients, "linear",
+                            edges_profiles[cnt, row]
+                        )
                 elif self.image.parameters["Edge_fit_function"] == "threshold":
                     # # This needs to be improved
                     # a = np.argmin(np.abs(segment - np.double(self.image.parameters["Threshold"])))
                     # edge_position = x[a]
                     # edges_profiles[cnt, row] = np.real(edge_position)
                     edges_profiles[cnt, row] = edge
+                    if capture_diagnostic:
+                        self._record_edge_fit_diagnostic(
+                            edge_label, cnt, row, x, segment, None, "threshold",
+                            edges_profiles[cnt, row]
+                        )
                 elif self.image.parameters["Edge_fit_function"] == "bright_edge":
                     print("Add code for bright edge finding")
         return edges_profiles
 
-    def filter_and_reduce_noise(self) -> tuple[float, np.ndarray]:
+    def _record_edge_fit_diagnostic(self, edge_label, line_index, row, x, segment,
+                                     fit_coefficients, fit_function, edge_position) -> None:
         """
-        Filters the image to reduce noise using median filtering and Butterworth filtering.
+        Stores the data needed to plot the edge fit for one (line, row) location, so that
+        save_edge_fit_diagnostic_plots() can later render it without re-running the fit.
+        """
+
+        if getattr(self.image, "edge_fit_diagnostics", None) is None:
+            self.image.edge_fit_diagnostics = {}
+
+        self.image.edge_fit_diagnostics[edge_label] = {
+            "line_index": line_index,
+            "row": row,
+            "x": x,
+            "segment": segment,
+            "fit_coefficients": fit_coefficients,
+            "fit_function": fit_function,
+            "threshold": np.double(self.image.parameters["Threshold"]),
+            "edge_position": edge_position,
+        }
+
+    def filter_and_reduce_noise(self) -> np.ndarray:
+        """
+        Filters the image to reduce noise using median filtering, then collapses it into an
+        averaged row-sum profile.
         """
 
         median_filter_kernel = 5
         filtered_image = medfilt2d(self.image.processed_image, median_filter_kernel)
         image_sum = np.sum(filtered_image, 1)
-        backward_filter, forward_filter = butter(8, 0.125)
-        image_sum_filtered = filtfilt(backward_filter, forward_filter, image_sum, method="gust")
-        return image_sum, image_sum_filtered
+        return image_sum
 
     def detect_peaks(self) -> tuple[np.ndarray, tuple[np.ndarray, dict]]:
         """
-        Detects peaks in the filtered image sum.
+        Detects peaks in the derivative of the averaged profile.
+
+        The derivative is computed with a derivative-of-Gaussian filter rather than a plain
+        np.gradient, so smoothing and differentiation happen in a single, scale-consistent step.
+        This suppresses sub-edge-width texture (e.g. lines whose rims are brighter than their
+        centers) that would otherwise show up as spurious extra derivative peaks next to the
+        true edge.
         """
 
-        image_sum, image_sum_filtered = self.filter_and_reduce_noise()
-        image_sum_derivative = np.gradient(image_sum)
-        image_sum_filtered_derivative = np.abs(np.gradient(image_sum_filtered))
-        peaks = find_peaks(image_sum_filtered_derivative)
+        image_sum = self.filter_and_reduce_noise()
+        image_sum_derivative = gaussian_filter1d(image_sum, self.image.parameters["ProfileSmoothingSigma"], order=1)
+
+        peaks = find_peaks(np.abs(image_sum_derivative), distance=self.image.parameters["MinPeakDistance"],
+                           prominence=self.image.parameters["MinPeakProminence"])
         return image_sum_derivative, peaks
 
     def classify_edges(self) -> tuple[np.ndarray, np.ndarray]:
@@ -222,7 +358,9 @@ class EdgeDetector:
         """
 
         image_sum_derivative, peaks = self.detect_peaks()
-        edge_locations = peaks[0]+1
+        edge_locations = peaks[0]
+        if np.size(edge_locations) > 4:
+            edge_locations = edge_locations[2:-2]
         leading_edges = np.array([])
         trailing_edges = np.array([])
         if self.image.parameters["brightEdge"]:
@@ -265,12 +403,24 @@ class EdgeDetector:
 
         new_leading_edges, new_trailing_edges = self.find_leading_and_trailing_edges()
 
+        self.image.initial_leading_edges = new_leading_edges
+        self.image.initial_trailing_edges = new_trailing_edges
+
+        # Compute pitch_estimate from rough peak positions before calling edge_detection,
+        # which needs it when EdgeSearchMethodCDFraction is active.
+        if len(new_leading_edges) > 1:
+            self.image.pitch_estimate = float(np.mean(np.diff(new_leading_edges)))
+        elif len(new_trailing_edges) > 1:
+            self.image.pitch_estimate = float(np.mean(np.diff(new_trailing_edges)))
+        else:
+            self.image.pitch_estimate = np.nan
+
         image_size = self.image.processed_image.shape
         leading_edges_profiles_param = np.nan * np.zeros([len(new_leading_edges), image_size[1]])
         trailing_edges_profiles_param = np.nan * np.zeros([len(new_trailing_edges), image_size[1]])
 
-        leading_edges_profiles = self.edge_detection(new_leading_edges, leading_edges_profiles_param)
-        trailing_edges_profiles = self.edge_detection(new_trailing_edges, trailing_edges_profiles_param)
+        leading_edges_profiles = self.edge_detection(new_leading_edges, leading_edges_profiles_param, "leading")
+        trailing_edges_profiles = self.edge_detection(new_trailing_edges, trailing_edges_profiles_param, "trailing")
 
         return leading_edges_profiles, trailing_edges_profiles
 
@@ -372,8 +522,8 @@ class PostProcessor:
         leading_edges_spikes = np.zeros(np.shape(leading_edges)) * np.nan
         trailing_edges_spikes = np.zeros(np.shape(leading_edges)) * np.nan
 
-        print("I am removing the spikes from "+ self.image.file_name)
-        print(f"spike threshold set to {spike_threshold}")
+        # print("I am removing the spikes from "+ self.image.file_name)
+        # print(f"spike threshold set to {spike_threshold}")
 
         # Leading edges
         edge_number = -1
@@ -383,17 +533,16 @@ class PostProcessor:
             spike_map = np.zeros(np.shape(edge)) * np.nan
             edge_number += 1
             for edge_index in range(0, edge_length):
-                edge_gradient = np.gradient(new_edge)
                 if edge_index == 0:
-                    if abs(edge_gradient[edge_index] - edge_gradient[edge_index + 2]) > spike_threshold:
-                        new_edge[edge_index] = 0.5 * (edge[edge_index + 1] + edge[edge_index + 2])
-                        spike_map[edge_index] = 0.5 * (edge[edge_index + 1] + edge[edge_index + 2])
+                    if abs(new_edge[edge_index] - new_edge[edge_index + 1]) > spike_threshold:
+                        new_edge[edge_index] = edge[edge_index + 1]
+                        spike_map[edge_index] = edge[edge_index + 1]
                 elif edge_index == edge_length-1:
-                    if abs(edge_gradient[edge_index] - edge_gradient[edge_index - 2]) > spike_threshold:
-                        new_edge[edge_index] = 0.5 * (edge[edge_index - 1] + edge[edge_index - 2])
-                        spike_map[edge_index] = 0.5 * (edge[edge_index - 1] + edge[edge_index - 2])
+                    if abs(new_edge[edge_index] - new_edge[edge_index - 1]) > spike_threshold:
+                        new_edge[edge_index] = edge[edge_index - 1]
+                        spike_map[edge_index] = edge[edge_index - 1]
                 else:
-                    if abs(edge_gradient[edge_index+1]-edge_gradient[edge_index-1]) > spike_threshold:
+                    if (abs(new_edge[edge_index] - (new_edge[edge_index-1])) > spike_threshold) or (abs(new_edge[edge_index] - (new_edge[edge_index+1])) > spike_threshold):
                         new_edge[edge_index] = 0.5*(edge[edge_index-1] + edge[edge_index+1])
 
                         spike_map[edge_index-1] = edge[edge_index-1]
@@ -410,17 +559,16 @@ class PostProcessor:
             spike_map = np.zeros(np.shape(edge)) * np.nan
             edge_number += 1
             for edge_index in range(0, edge_length):
-                edge_gradient = np.gradient(new_edge)
                 if edge_index == 0:
-                    if abs(edge_gradient[edge_index] - edge_gradient[edge_index + 2]) > spike_threshold:
-                        new_edge[edge_index] = 0.5 * (edge[edge_index + 1] + edge[edge_index + 2])
-                        spike_map[edge_index] = 0.5 * (edge[edge_index + 1] + edge[edge_index + 2])
+                    if abs(new_edge[edge_index] - new_edge[edge_index + 1]) > spike_threshold:
+                        new_edge[edge_index] = edge[edge_index + 1]
+                        spike_map[edge_index] = edge[edge_index + 1]
                 elif edge_index == edge_length-1:
-                    if abs(edge_gradient[edge_index] - edge_gradient[edge_index - 2]) > spike_threshold:
-                        new_edge[edge_index] = 0.5 * (edge[edge_index - 1] + edge[edge_index - 2])
-                        spike_map[edge_index] = 0.5 * (edge[edge_index - 1] + edge[edge_index - 2])
+                    if abs(new_edge[edge_index] - new_edge[edge_index - 1]) > spike_threshold:
+                        new_edge[edge_index] = edge[edge_index - 1]
+                        spike_map[edge_index] = edge[edge_index - 1]
                 else:
-                    if abs(edge_gradient[edge_index+1]-edge_gradient[edge_index-1]) > spike_threshold:
+                    if abs(new_edge[edge_index] - 0.5 * (new_edge[edge_index-1] + new_edge[edge_index+1])) > spike_threshold:
                         new_edge[edge_index] = 0.5*(edge[edge_index-1] + edge[edge_index+1])
 
                         spike_map[edge_index - 1] = edge[edge_index - 1]
@@ -655,8 +803,13 @@ class MetricCalculator:
         # Calculate standard deviation to check
         sigma = np.mean(np.nanstd(input_data, 0))
         model, model_beta, model_2 = self.select_psd_model()
+        n_points = input_data.shape[1]
         PSD = np.nanmean(np.abs(np.fft.rfft(input_data)) ** 2, 0)
-        PSD /= len(PSD) ** 2
+        PSD /= n_points ** 2
+        if n_points % 2 == 0:
+            PSD[1:-1] *= 2
+        else:
+            PSD[1:] *= 2
         PSD[0] = PSD[1]
 
         beta0, beta_min, beta_max = model_beta(self, PSD)
@@ -672,7 +825,7 @@ class MetricCalculator:
 
         PSD_fit_parameters = optimized_parameters['x']
         PSD_fit = model_2(self.image.frequency, optimized_parameters['x'])
-        beta = PSD_fit_parameters
+        beta = PSD_fit_parameters.copy()
         PSD_unbiased = PSD - beta[2]
         beta[2] = 0
         PSD_fit_unbiased = model_2(self.image.frequency, beta)
@@ -691,13 +844,15 @@ class MetricCalculator:
         """
         # CD and pitch
         self.image.critical_dimension = self.image.consolidated_trailing_edges - self.image.consolidated_leading_edges
-        self.image.critical_dimension_std_estimate = np.std(np.nanmedian(self.image.critical_dimension, 1))
-        self.image.critical_dimension_estimate = np.mean(np.nanmedian(self.image.critical_dimension, 1))
+        self.image.critical_dimension_std_estimate = np.std(
+            np.nanmedian(self.image.critical_dimension, 1)) * self.image.pixel_size
+        self.image.critical_dimension_estimate = np.mean(
+            np.nanmedian(self.image.critical_dimension, 1)) * self.image.pixel_size
 
         self.image.pitch_estimate = np.median((
             np.nanmedian(self.image.consolidated_leading_edges[1:] - self.image.consolidated_leading_edges[0:-1], 1),
             np.nanmedian(self.image.consolidated_trailing_edges[1:] - self.image.consolidated_trailing_edges[0:-1],
-                         1)))
+                         1))) * self.image.pixel_size
         # LWR PSD
         line_width = np.abs(
             self.image.consolidated_leading_edges - self.image.consolidated_trailing_edges) * self.image.pixel_size

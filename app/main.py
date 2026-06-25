@@ -1,4 +1,10 @@
 import sys
+import os
+
+# On macOS, DISPLAY (set by XQuartz) confuses Qt's plugin loader — remove it
+if sys.platform == "darwin":
+    os.environ.pop("DISPLAY", None)
+
 from PyQt6 import QtWidgets
 
 from app.controllers.main_window_controller import MainWindow

@@ -58,8 +58,10 @@ class MainWindow(QtWidgets.QMainWindow):
         self.push_button_image_folder = self.findChild(QtWidgets.QPushButton, "pushButton_ImageFolder")
         self.push_button_process_images = self.findChild(QtWidgets.QPushButton, "process_lines_button")
         self.push_button_recalculate_metrics = self.findChild(QtWidgets.QPushButton, "recalculate_metrics_button")
+        self.push_button_auto_threshold = self.findChild(QtWidgets.QPushButton, "auto_threshold_button")
         self.push_button_process_images.setEnabled(False)
         self.push_button_recalculate_metrics.setEnabled(False)
+        self.push_button_auto_threshold.setEnabled(False)
         self.table = self.findChild(QtWidgets.QTableWidget, "linesTable")
         self.widget_parameters_tab = self.findChild(PlotWidget, "line_image_view_parameters")
         self.widget_lines_tab = self.findChild(PlotWidget, "line_image_view")
@@ -103,6 +105,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.push_button_image_folder.pressed.connect(self.prepare_image)
         self.push_button_process_images.pressed.connect(partial(self.process_image, recalculate_metrics=False))
         self.push_button_recalculate_metrics.pressed.connect(partial(self.process_image, recalculate_metrics=True))
+        self.push_button_auto_threshold.pressed.connect(self.auto_threshold)
 
         #self.table.cell.connect(self.display_corresponding_images)
         self.table.itemSelectionChanged.connect(self.display_corresponding_images)
@@ -212,7 +215,29 @@ class MainWindow(QtWidgets.QMainWindow):
         QtWidgets.QApplication.processEvents()
         self.push_button_process_images.setEnabled(True)
         self.push_button_recalculate_metrics.setEnabled(True)
+        self.push_button_auto_threshold.setEnabled(True)
         self.status_label.setText('Ready')
+
+    def auto_threshold(self) -> None:
+        """
+        Calibrates the threshold automatically: processes all selected images with a threshold
+        of 0.5, finds the image whose average CD is closest to half the average pitch, adjusts
+        the threshold so that image's CD matches that target, then reprocesses all selected
+        images with the calibrated threshold.
+        """
+
+        self.push_button_auto_threshold.setEnabled(False)
+        self.threshold_line_edit.setText("0.5")
+        self.process_image(recalculate_metrics=False)
+
+        try:
+            self.processing_controller.auto_threshold()
+        except RuntimeError as e:
+            self.show_error_message(str(e))
+            self.push_button_auto_threshold.setEnabled(True)
+            return
+
+        self.process_image(recalculate_metrics=False)
 
     def display_corresponding_images(self) -> None:
         """

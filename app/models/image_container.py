@@ -1,5 +1,6 @@
 from app.processors.image_loader import ImageLoader
 from app.processors.image_processors import PreProcessor, EdgeDetector, MetricCalculator, PostProcessor, MultiTaper
+from app.utils.edge_fit_diagnostics import save_edge_fit_diagnostic_plots
 
 
 class Image:
@@ -78,6 +79,8 @@ class Image:
         self.parameters = None
         self.leading_edges = None
         self.trailing_edges = None
+        self.initial_leading_edges = None
+        self.initial_trailing_edges = None
         self.number_of_lines = None
         self.critical_dimension = None
         self.critical_dimension_std_estimate = None
@@ -111,6 +114,9 @@ class Image:
         self.post_processing_cache = None
         self.multi_taper_cache = None
 
+        # fit data for the middle row of the central line, captured during find_edges()
+        self.edge_fit_diagnostics = None
+
     def load_image(self) -> None:
         """
         A method that calls ImageLoader class for loading the image and rotates it.
@@ -136,6 +142,14 @@ class Image:
 
         edge_detector = EdgeDetector(self)
         edge_detector.find_edges()
+
+    def save_edge_fit_diagnostics(self) -> None:
+        """
+        Saves a PNG diagnostic plot of the edge fit for the middle row of the central line,
+        for each edge type ("leading"/"trailing") found by find_edges().
+        """
+
+        save_edge_fit_diagnostic_plots(self)
 
     def calculate_metrics(self) -> None:
         """

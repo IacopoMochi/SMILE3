@@ -71,7 +71,10 @@ class MockImageEdgeDetector:
             "Edge_fit_function": "polynomial",
             "Threshold": 0.5,
             "brightEdge": False,
-            "tone_positive_radiobutton": True
+            "tone_positive_radiobutton": True,
+            "MinPeakDistance": 1,
+            "MinPeakProminence": 0,
+            "ProfileSmoothingSigma": 2
         }
         self.leading_edges = None
         self.trailing_edges = None
@@ -101,11 +104,9 @@ class TestEdgeDetector(unittest.TestCase):
         self.assertFalse(np.isnan(result).all())
 
     def test_filter_and_reduce_noise(self):
-        image_sum, image_sum_filtered = self.edge_detector.filter_and_reduce_noise()
+        image_sum = self.edge_detector.filter_and_reduce_noise()
 
         self.assertEqual(image_sum.shape[0], self.image.processed_image.shape[0])
-        self.assertEqual(image_sum_filtered.shape[0], self.image.processed_image.shape[0])
-        self.assertFalse(np.allclose(image_sum, image_sum_filtered))
 
     def test_detect_peaks(self):
         image_sum_derivative, peaks = self.edge_detector.detect_peaks()
