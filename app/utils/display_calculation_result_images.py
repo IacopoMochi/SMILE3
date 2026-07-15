@@ -170,6 +170,16 @@ class ResultImagesManager(QtWidgets.QWidget):
         self.widget_metric_tab.setLogMode(False, False)
         self.widget_metric_tab.setLabel('bottom', "Intensity", units='Counts')
         self.widget_metric_tab.setLabel('left', "Occurences")
+        self._apply_axis_label_spacing()
+
+    def _apply_axis_label_spacing(self) -> None:
+        """
+        Reserves extra space for the axis label text so it doesn't overlap the tick labels.
+        """
+
+        self.widget_metric_tab.getAxis('bottom').setStyle(autoExpandTextSpace=True)
+        self.widget_metric_tab.getAxis('left').setStyle(autoExpandTextSpace=True)
+
     def _display_metric(self, image: Image) -> None:
 
         self.widget_metric_tab.clear()
@@ -183,39 +193,43 @@ class ResultImagesManager(QtWidgets.QWidget):
         PSD_unbiased_pen = pg.mkPen(PSD_unbiased_color, width=3)
         PSD_fit_unbiased_pen = pg.mkPen(PSD_fit_unbiased_color, width=3)
 
+        # The last PSD bin (Nyquist) is never doubled during the one-sided PSD normalization,
+        # so it always shows an artificial sharp drop; exclude it from the plot only.
+        plot_frequency = image.frequency[0:-1]
+
         if self.window.LineWidthPSD.isChecked():
 
-            data = pg.PlotDataItem(image.frequency, image.LWR_PSD[0:len(image.frequency)], pen=PSD_pen)
-            fit = pg.PlotDataItem(image.frequency, image.LWR_PSD_fit[0:len(image.frequency)], pen=PSD_fit_pen)
-            data_unbiased = pg.PlotDataItem(image.frequency, image.LWR_PSD_unbiased[0:len(image.frequency)], pen=PSD_unbiased_pen)
-            fit_unbiased = pg.PlotDataItem(image.frequency, image.LWR_PSD_fit_unbiased[0:len(image.frequency)], pen=PSD_fit_unbiased_pen)
+            data = pg.PlotDataItem(plot_frequency, image.LWR_PSD[0:len(plot_frequency)], pen=PSD_pen)
+            fit = pg.PlotDataItem(plot_frequency, image.LWR_PSD_fit[0:len(plot_frequency)], pen=PSD_fit_pen)
+            data_unbiased = pg.PlotDataItem(plot_frequency, image.LWR_PSD_unbiased[0:len(plot_frequency)], pen=PSD_unbiased_pen)
+            fit_unbiased = pg.PlotDataItem(plot_frequency, image.LWR_PSD_fit_unbiased[0:len(plot_frequency)], pen=PSD_fit_unbiased_pen)
             self.widget_metric_tab.setLabel('bottom', "Frequency", units='nm<sup>-1</sup>')
             self.widget_metric_tab.setLabel('left', "Power spectral density (nm<sup>3</sup>)")
 
         elif self.window.LineEdgePSD.isChecked():
-            data = pg.PlotDataItem(image.frequency, image.LER_PSD[0:len(image.frequency)], pen=PSD_pen)
-            fit = pg.PlotDataItem(image.frequency, image.LER_PSD_fit[0:len(image.frequency)], pen=PSD_fit_pen)
-            data_unbiased = pg.PlotDataItem(image.frequency, image.LER_PSD_unbiased[0:len(image.frequency)], pen=PSD_unbiased_pen)
-            fit_unbiased = pg.PlotDataItem(image.frequency, image.LER_PSD_fit_unbiased[0:len(image.frequency)], pen=PSD_fit_unbiased_pen)
+            data = pg.PlotDataItem(plot_frequency, image.LER_PSD[0:len(plot_frequency)], pen=PSD_pen)
+            fit = pg.PlotDataItem(plot_frequency, image.LER_PSD_fit[0:len(plot_frequency)], pen=PSD_fit_pen)
+            data_unbiased = pg.PlotDataItem(plot_frequency, image.LER_PSD_unbiased[0:len(plot_frequency)], pen=PSD_unbiased_pen)
+            fit_unbiased = pg.PlotDataItem(plot_frequency, image.LER_PSD_fit_unbiased[0:len(plot_frequency)], pen=PSD_fit_unbiased_pen)
             self.widget_metric_tab.setLabel('bottom', "Frequency", units='nm<sup>-1</sup>')
             self.widget_metric_tab.setLabel('left', "Power spectral density (nm<sup>3</sup>)")
 
         elif self.window.LeadingEdgePSD.isChecked():
-            data = pg.PlotDataItem(image.frequency, image.LER_Leading_PSD[0:len(image.frequency)], pen=PSD_pen)
-            fit = pg.PlotDataItem(image.frequency, image.LER_Leading_PSD_fit[0:len(image.frequency)], pen=PSD_fit_pen)
-            data_unbiased = pg.PlotDataItem(image.frequency, image.LER_Leading_PSD_unbiased[0:len(image.frequency)],
+            data = pg.PlotDataItem(plot_frequency, image.LER_Leading_PSD[0:len(plot_frequency)], pen=PSD_pen)
+            fit = pg.PlotDataItem(plot_frequency, image.LER_Leading_PSD_fit[0:len(plot_frequency)], pen=PSD_fit_pen)
+            data_unbiased = pg.PlotDataItem(plot_frequency, image.LER_Leading_PSD_unbiased[0:len(plot_frequency)],
                                             pen=PSD_unbiased_pen)
-            fit_unbiased = pg.PlotDataItem(image.frequency, image.LER_Leading_PSD_fit_unbiased[0:len(image.frequency)],
+            fit_unbiased = pg.PlotDataItem(plot_frequency, image.LER_Leading_PSD_fit_unbiased[0:len(plot_frequency)],
                                            pen=PSD_fit_unbiased_pen)
             self.widget_metric_tab.setLabel('bottom', "Frequency", units='nm<sup>-1</sup>')
             self.widget_metric_tab.setLabel('left', "Power spectral density (nm<sup>3</sup>)")
 
         elif self.window.TrailingEdgePSD.isChecked():
-            data = pg.PlotDataItem(image.frequency, image.LER_Trailing_PSD[0:len(image.frequency)], pen=PSD_pen)
-            fit = pg.PlotDataItem(image.frequency, image.LER_Trailing_PSD_fit[0:len(image.frequency)], pen=PSD_fit_pen)
-            data_unbiased = pg.PlotDataItem(image.frequency, image.LER_Trailing_PSD_unbiased[0:len(image.frequency)],
+            data = pg.PlotDataItem(plot_frequency, image.LER_Trailing_PSD[0:len(plot_frequency)], pen=PSD_pen)
+            fit = pg.PlotDataItem(plot_frequency, image.LER_Trailing_PSD_fit[0:len(plot_frequency)], pen=PSD_fit_pen)
+            data_unbiased = pg.PlotDataItem(plot_frequency, image.LER_Trailing_PSD_unbiased[0:len(plot_frequency)],
                                             pen=PSD_unbiased_pen)
-            fit_unbiased = pg.PlotDataItem(image.frequency, image.LER_Trailing_PSD_fit_unbiased[0:len(image.frequency)],
+            fit_unbiased = pg.PlotDataItem(plot_frequency, image.LER_Trailing_PSD_fit_unbiased[0:len(plot_frequency)],
                                            pen=PSD_fit_unbiased_pen)
             self.widget_metric_tab.setLabel('bottom', "Frequency", units='nm<sup>-1</sup>')
             self.widget_metric_tab.setLabel('left', "Power spectral density (nm<sup>3</sup>)")
@@ -269,7 +283,7 @@ class ResultImagesManager(QtWidgets.QWidget):
         self.widget_metric_tab.setAutoVisible(y=True)
         self.widget_metric_tab.getAxis('bottom').showLabel(True)
         self.widget_metric_tab.getAxis('left').showLabel(True)
-        self.widget_metric_tab.getAxis('bottom').setStyle(autoExpandTextSpace=True)
+        self._apply_axis_label_spacing()
 
     # def _display_psd(self, image: Image) -> None:
     #     """

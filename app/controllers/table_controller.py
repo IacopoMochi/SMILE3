@@ -28,10 +28,13 @@ class TableController(QtWidgets.QWidget):
         Configures the table widget by setting the column count and header labels.
         """
 
-        self.table_widget.setColumnCount(11)
+        self.table_widget.setColumnCount(17)
         self.table_widget.setHorizontalHeaderLabels(["Selected", "Processed", "Name", "N of Lines", "Average pitch",
-                                                     "Average CD", "CD std", "Unbiased LWR", "Unbiased LWR fit",
-                                                     "Unbiased LER", "Unbiased LER fit"])
+                                                     "Average CD", "CD std", "Standard LWR", "Unbiased LWR",
+                                                     "Unbiased LWR fit", "Standard LER", "Unbiased LER",
+                                                     "Unbiased LER fit", "Standard leading-edge LER",
+                                                     "Unbiased leading-edge LER fit", "Standard trailing-edge LER",
+                                                     "Unbiased trailing-edge LER fit"])
 
     def update_with_image(self, images_list: ImagesList) -> None:
         """
@@ -79,23 +82,41 @@ class TableController(QtWidgets.QWidget):
                 item_averageCDstd = QtWidgets.QTableWidgetItem(f"{image.critical_dimension_std_estimate:.5f}")
             if image.pitch_estimate is not None:
                 item_pitchEstimate = QtWidgets.QTableWidgetItem(f"{image.pitch_estimate:.5f}")
+            if image.standard_LWR is not None:
+                item_StandardLWR = QtWidgets.QTableWidgetItem(f"{image.standard_LWR:.5f}")
             if image.unbiased_LWR is not None:
                 item_UnbiasedLWR = QtWidgets.QTableWidgetItem(f"{image.unbiased_LWR:.5f}")
             if image.unbiased_LWR_fit is not None:
                 item_UnbiasedLWRfit = QtWidgets.QTableWidgetItem(f"{image.unbiased_LWR_fit:.5f}")
+            if image.standard_LER is not None:
+                item_StandardLER = QtWidgets.QTableWidgetItem(f"{image.standard_LER:.5f}")
             if image.unbiased_LER is not None:
                 item_UnbiasedLER = QtWidgets.QTableWidgetItem(f"{image.unbiased_LER:.5f}")
             if image.unbiased_LER_fit is not None:
                 item_UnbiasedLERfit = QtWidgets.QTableWidgetItem(f"{image.unbiased_LER_fit:.5f}")
+            if image.standard_LER_Leading is not None:
+                item_StandardLERLeading = QtWidgets.QTableWidgetItem(f"{image.standard_LER_Leading:.5f}")
+            if image.unbiased_LER_Leading_fit is not None:
+                item_UnbiasedLERLeadingFit = QtWidgets.QTableWidgetItem(f"{image.unbiased_LER_Leading_fit:.5f}")
+            if image.standard_LER_Trailing is not None:
+                item_StandardLERTrailing = QtWidgets.QTableWidgetItem(f"{image.standard_LER_Trailing:.5f}")
+            if image.unbiased_LER_Trailing_fit is not None:
+                item_UnbiasedLERTrailingFit = QtWidgets.QTableWidgetItem(f"{image.unbiased_LER_Trailing_fit:.5f}")
 
             self.table_widget.setItem(image.id, 3, item_number_of_lines)
             self.table_widget.setItem(image.id, 4, item_pitchEstimate)
             self.table_widget.setItem(image.id, 5, item_averageCD)
             self.table_widget.setItem(image.id, 6, item_averageCDstd)
-            self.table_widget.setItem(image.id, 7, item_UnbiasedLWR)
-            self.table_widget.setItem(image.id, 8, item_UnbiasedLWRfit)
-            self.table_widget.setItem(image.id, 9, item_UnbiasedLER)
-            self.table_widget.setItem(image.id, 10, item_UnbiasedLERfit)
+            self.table_widget.setItem(image.id, 7, item_StandardLWR)
+            self.table_widget.setItem(image.id, 8, item_UnbiasedLWR)
+            self.table_widget.setItem(image.id, 9, item_UnbiasedLWRfit)
+            self.table_widget.setItem(image.id, 10, item_StandardLER)
+            self.table_widget.setItem(image.id, 11, item_UnbiasedLER)
+            self.table_widget.setItem(image.id, 12, item_UnbiasedLERfit)
+            self.table_widget.setItem(image.id, 13, item_StandardLERLeading)
+            self.table_widget.setItem(image.id, 14, item_UnbiasedLERLeadingFit)
+            self.table_widget.setItem(image.id, 15, item_StandardLERTrailing)
+            self.table_widget.setItem(image.id, 16, item_UnbiasedLERTrailingFit)
 
         except Exception as e:
             self.error_signal.emit(f"Error occurred while completing the table with processed image data: {str(e)}")
@@ -115,14 +136,29 @@ class TableController(QtWidgets.QWidget):
                 item_averageCDstd = QtWidgets.QTableWidgetItem(f"{average_image.image.critical_dimension_std_estimate:.5f}")
             if average_image.image.pitch_estimate is not None:
                 item_pitchEstimate = QtWidgets.QTableWidgetItem(f"{average_image.image.pitch_estimate:.5f}")
+            if average_image.image.standard_LWR is not None:
+                item_StandardLWR = QtWidgets.QTableWidgetItem(f"{average_image.image.standard_LWR:.5f}")
             if average_image.image.unbiased_LWR is not None:
                 item_UnbiasedLWR = QtWidgets.QTableWidgetItem(f"{average_image.image.unbiased_LWR:.5f}")
             if average_image.image.unbiased_LWR_fit is not None:
                 item_UnbiasedLWRfit = QtWidgets.QTableWidgetItem(f"{average_image.image.unbiased_LWR_fit:.5f}")
+            if average_image.image.standard_LER is not None:
+                item_StandardLER = QtWidgets.QTableWidgetItem(f"{average_image.image.standard_LER:.5f}")
             if average_image.image.unbiased_LER is not None:
                 item_UnbiasedLER = QtWidgets.QTableWidgetItem(f"{average_image.image.unbiased_LER:.5f}")
             if average_image.image.unbiased_LER_fit is not None:
                 item_UnbiasedLERfit = QtWidgets.QTableWidgetItem(f"{average_image.image.unbiased_LER_fit:.5f}")
+            if average_image.image.standard_LER_Leading is not None:
+                item_StandardLERLeading = QtWidgets.QTableWidgetItem(f"{average_image.image.standard_LER_Leading:.5f}")
+            if average_image.image.unbiased_LER_Leading_fit is not None:
+                item_UnbiasedLERLeadingFit = QtWidgets.QTableWidgetItem(
+                    f"{average_image.image.unbiased_LER_Leading_fit:.5f}")
+            if average_image.image.standard_LER_Trailing is not None:
+                item_StandardLERTrailing = QtWidgets.QTableWidgetItem(
+                    f"{average_image.image.standard_LER_Trailing:.5f}")
+            if average_image.image.unbiased_LER_Trailing_fit is not None:
+                item_UnbiasedLERTrailingFit = QtWidgets.QTableWidgetItem(
+                    f"{average_image.image.unbiased_LER_Trailing_fit:.5f}")
 
         except Exception as e:
             self.error_signal.emit(f"Error occurred while completing the table with processed image data: {str(e)}")
@@ -132,7 +168,13 @@ class TableController(QtWidgets.QWidget):
         self.table_widget.setItem(average_image.image.id, 4, item_pitchEstimate)
         self.table_widget.setItem(average_image.image.id, 5, item_averageCD)
         self.table_widget.setItem(average_image.image.id, 6, item_averageCDstd)
-        self.table_widget.setItem(average_image.image.id, 7, item_UnbiasedLWR)
-        self.table_widget.setItem(average_image.image.id, 8, item_UnbiasedLWRfit)
-        self.table_widget.setItem(average_image.image.id, 9, item_UnbiasedLER)
-        self.table_widget.setItem(average_image.image.id, 10, item_UnbiasedLERfit)
+        self.table_widget.setItem(average_image.image.id, 7, item_StandardLWR)
+        self.table_widget.setItem(average_image.image.id, 8, item_UnbiasedLWR)
+        self.table_widget.setItem(average_image.image.id, 9, item_UnbiasedLWRfit)
+        self.table_widget.setItem(average_image.image.id, 10, item_StandardLER)
+        self.table_widget.setItem(average_image.image.id, 11, item_UnbiasedLER)
+        self.table_widget.setItem(average_image.image.id, 12, item_UnbiasedLERfit)
+        self.table_widget.setItem(average_image.image.id, 13, item_StandardLERLeading)
+        self.table_widget.setItem(average_image.image.id, 14, item_UnbiasedLERLeadingFit)
+        self.table_widget.setItem(average_image.image.id, 15, item_StandardLERTrailing)
+        self.table_widget.setItem(average_image.image.id, 16, item_UnbiasedLERTrailingFit)

@@ -9,6 +9,15 @@ from app.models.image_container import Image
 from app.models.images_list import ImagesList
 from app.processors.parameters_collector import gather_parameters
 
+METRIC_ATTRIBUTE_BY_LABEL = {
+    "Unbiased LWR fit": "unbiased_LWR_fit",
+    "Unbiased LER fit": "unbiased_LER_fit",
+    "Standard LER": "standard_LER",
+    "Standard LWR": "standard_LWR",
+    "Unbiased LER": "unbiased_LER",
+    "Biased LER": "biased_LER",
+}
+
 
 class ProcessingController:
     """
@@ -59,7 +68,11 @@ class ProcessingController:
 
                 image.post_processing(True if self.window.edge_distortion_correction.isChecked() else False)
                 image.multi_taper(True if self.window.radioButton_26.isChecked() else False)
-                image.calculate_metrics()
+                image.calculate_metrics(
+                    use_multi_taper=self.window.radioButton_26.isChecked(),
+                    taper_function=self.window.comboBox_2.currentText(),
+                    number_of_tapers=int(self.window.lineEdit_16.text()),
+                )
                 image.processed = True
             except Exception as e:
                 self.window.show_error_message(f"Error has occurred while processing image: {e}")
@@ -78,7 +91,11 @@ class ProcessingController:
         try:
             image.post_processing(True if self.window.edge_distortion_correction.isChecked() else False)
             image.multi_taper(True if self.window.radioButton_26.isChecked() else False)
-            image.calculate_metrics()
+            image.calculate_metrics(
+                use_multi_taper=self.window.radioButton_26.isChecked(),
+                taper_function=self.window.comboBox_2.currentText(),
+                number_of_tapers=int(self.window.lineEdit_16.text()),
+            )
         except Exception as e:
             self.window.show_error_message(f"Error has occurred while recalculating image: {e}")
 
@@ -91,6 +108,37 @@ class ProcessingController:
             image for image in self.images_list.images_list
             if self.table.item(image.id, 0).checkState() == Qt.CheckState.Checked and image.processed
         ]
+
+    def has_unprocessed_selected_images(self) -> bool:
+        """
+        Returns True if any currently selected (checked) image has not been processed yet.
+        """
+
+        return any(
+            not image.processed for image in self.images_list.images_list
+            if self.table.item(image.id, 0).checkState() == Qt.CheckState.Checked
+        )
+
+    def _reprocess_image_at_threshold(self, image: Image, threshold: float) -> None:
+        """
+        Re-runs edge finding and metric calculation for a single image at the given threshold,
+        without re-loading or re-normalizing the image.
+
+        Args:
+            image (Image): The image to re-evaluate.
+            threshold (float): The threshold value to try.
+        """
+
+        self.window.threshold_line_edit.setText(str(threshold))
+        gather_parameters(self.window, image)
+        image.find_edges()
+        image.post_processing(True if self.window.edge_distortion_correction.isChecked() else False)
+        image.multi_taper(True if self.window.radioButton_26.isChecked() else False)
+        image.calculate_metrics(
+            use_multi_taper=self.window.radioButton_26.isChecked(),
+            taper_function=self.window.comboBox_2.currentText(),
+            number_of_tapers=int(self.window.lineEdit_16.text()),
+        )
 
     def evaluate_cd_at_threshold(self, image: Image, threshold: float) -> float:
         """
@@ -105,13 +153,113 @@ class ProcessingController:
             float: The resulting average critical dimension for the image.
         """
 
-        self.window.threshold_line_edit.setText(str(threshold))
-        gather_parameters(self.window, image)
-        image.find_edges()
-        image.post_processing(True if self.window.edge_distortion_correction.isChecked() else False)
-        image.multi_taper(True if self.window.radioButton_26.isChecked() else False)
-        image.calculate_metrics()
+        self._reprocess_image_at_threshold(image, threshold)
         return image.critical_dimension_estimate
+
+    def evaluate_metric_at_threshold(self, image: Image, threshold: float, metric_attribute: str) -> float:
+        """
+        Re-runs edge finding and metric calculation for a single image at the given threshold,
+        without re-loading or re-normalizing the image.
+
+        Args:
+            image (Image): The image to re-evaluate.
+            threshold (float): The threshold value to try.
+            metric_attribute (str): Name of the Image attribute to read back (e.g. "standard_LWR").
+
+        Returns:
+            float: The resulting metric value, or np.inf if it is missing/NaN (so a failed fit
+                never wins a minimization search).
+        """
+
+        self._reprocess_image_at_threshold(image, threshold)
+        value = getattr(image, metric_attribute)
+        if value is None or np.isnan(value):
+            return np.inf
+        return value
+
+    def optimize_threshold_for_image(self, image: Image, metric_attribute: str,
+                                      bounds: tuple[float, float] = (0.3, 0.7)) -> float:
+        """
+        Finds the threshold within the given bounds that minimizes the given metric attribute
+        for a single image, leaves the image reprocessed at that optimal threshold, and returns
+        the optimal threshold value.
+
+        Args:
+            image (Image): The image to optimize.
+            metric_attribute (str): Name of the Image attribute to minimize.
+            bounds (tuple[float, float]): (min, max) threshold values to search within.
+
+        Returns:
+            float: The optimal threshold value, or None if optimization failed.
+        """
+
+        try:
+            result = minimize_scalar(
+                lambda t: self.evaluate_metric_at_threshold(image, t, metric_attribute),
+                bounds=bounds, method="bounded", options={"xatol": 1e-4}
+            )
+            optimal_threshold = result.x
+            self._reprocess_image_at_threshold(image, optimal_threshold)
+            return optimal_threshold
+        except Exception as e:
+            self.window.show_error_message(f"Error has occurred while optimizing threshold for image: {e}")
+            return None
+
+    def compute_target_cd(self) -> tuple[float, list[Image]]:
+        """
+        Computes the shared target CD (half the average pitch across selected, processed
+        images with valid pitch/CD estimates), for use by both the "Auto Threshold" and
+        "Discrete Auto Threshold" calibration flows.
+
+        Assumes a first processing pass (with threshold 0.5) has already populated pitch and
+        CD estimates for the selected images.
+
+        Returns:
+            tuple[float, list[Image]]: (target_cd, candidate_images).
+
+        Raises:
+            RuntimeError: If there are no processed images with valid pitch/CD estimates.
+        """
+
+        candidate_images = [
+            image for image in self.get_selected_processed_images()
+            if image.pitch_estimate is not None and not np.isnan(image.pitch_estimate)
+            and image.critical_dimension_estimate is not None and not np.isnan(image.critical_dimension_estimate)
+        ]
+        if not candidate_images:
+            raise RuntimeError("No processed images with valid pitch and CD estimates were found.")
+
+        average_pitch = np.mean([image.pitch_estimate for image in candidate_images])
+        return average_pitch / 2, candidate_images
+
+    def calibrate_threshold_for_image(self, image: Image, target_cd: float,
+                                       bounds: tuple[float, float] = (0.01, 0.99)) -> float:
+        """
+        Calibrates a single image's threshold so its own average CD matches target_cd, leaves
+        the image reprocessed at that threshold, and returns the calibrated threshold value.
+
+        Args:
+            image (Image): The image to calibrate.
+            target_cd (float): The CD value to match.
+            bounds (tuple[float, float]): (min, max) threshold values to search within.
+
+        Returns:
+            float: The calibrated threshold value.
+        """
+
+        def cd_error(threshold: float) -> float:
+            return self.evaluate_cd_at_threshold(image, threshold) - target_cd
+
+        try:
+            threshold = brentq(cd_error, bounds[0], bounds[1], xtol=1e-4)
+        except ValueError:
+            threshold = minimize_scalar(
+                lambda t: abs(cd_error(t)), bounds=bounds, method="bounded",
+                options={"xatol": 1e-4}
+            ).x
+
+        self._reprocess_image_at_threshold(image, threshold)
+        return threshold
 
     def auto_threshold(self) -> float:
         """
@@ -128,16 +276,7 @@ class ProcessingController:
             RuntimeError: If there are no processed images with valid pitch/CD estimates.
         """
 
-        candidate_images = [
-            image for image in self.get_selected_processed_images()
-            if image.pitch_estimate is not None and not np.isnan(image.pitch_estimate)
-            and image.critical_dimension_estimate is not None and not np.isnan(image.critical_dimension_estimate)
-        ]
-        if not candidate_images:
-            raise RuntimeError("No processed images with valid pitch and CD estimates were found.")
-
-        average_pitch = np.mean([image.pitch_estimate for image in candidate_images])
-        target_cd = average_pitch / 2
+        target_cd, candidate_images = self.compute_target_cd()
 
         target_image = min(candidate_images, key=lambda image: abs(image.critical_dimension_estimate - target_cd))
 

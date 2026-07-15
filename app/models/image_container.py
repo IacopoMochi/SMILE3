@@ -24,6 +24,10 @@ class Image:
         self.LWR_fit = None
         self.LWR_fit_unbiased = None
         self.LWR_unbiased = None
+        self.unbiased_LWR = None
+        self.unbiased_LWR_fit = None
+        self.biased_LWR = None
+        self.standard_LWR = None
 
         self.LER_PSD = None
         self.LER_PSD_fit_parameters = None
@@ -36,6 +40,10 @@ class Image:
         self.LER_fit = None
         self.LER_fit_unbiased = None
         self.LER_unbiased = None
+        self.unbiased_LER = None
+        self.unbiased_LER_fit = None
+        self.biased_LER = None
+        self.standard_LER = None
 
         self.LER_Leading_PSD = None
         self.LER_Leading_PSD_fit_parameters = None
@@ -48,6 +56,10 @@ class Image:
         self.LER_Leading_fit = None
         self.LER_Leading_fit_unbiased = None
         self.LER_Leading_unbiased = None
+        self.unbiased_LER_Leading = None
+        self.unbiased_LER_Leading_fit = None
+        self.biased_LER_Leading = None
+        self.standard_LER_Leading = None
 
         self.LER_Trailing_PSD = None
         self.LER_Trailing_PSD_fit_parameters = None
@@ -60,6 +72,10 @@ class Image:
         self.LER_Trailing_fit = None
         self.LER_Trailing_fit_unbiased = None
         self.LER_Trailing_unbiased = None
+        self.unbiased_LER_Trailing = None
+        self.unbiased_LER_Trailing_fit = None
+        self.biased_LER_Trailing = None
+        self.standard_LER_Trailing = None
         self.LW_HHCF = None
         self.LW_HHCF_fit = None
         self.LW_HHCF_parameters = None
@@ -143,6 +159,12 @@ class Image:
         edge_detector = EdgeDetector(self)
         edge_detector.find_edges()
 
+        # Newly detected edges invalidate any previously cached post-processing/multi-taper
+        # results (e.g. from a prior threshold), otherwise post_processing()/multi_taper()
+        # would silently restore stale, pre-recalibration edges instead of recomputing them.
+        self.post_processing_cache = None
+        self.multi_taper_cache = None
+
     def save_edge_fit_diagnostics(self) -> None:
         """
         Saves a PNG diagnostic plot of the edge fit for the middle row of the central line,
@@ -151,14 +173,20 @@ class Image:
 
         save_edge_fit_diagnostic_plots(self)
 
-    def calculate_metrics(self) -> None:
+    def calculate_metrics(self, use_multi_taper: bool = False, taper_function: str = 'Slepian',
+                           number_of_tapers: int = 4) -> None:
         """
         A method that calls MetricCalculator for calculating the metrics of the image.
+
+        Args:
+            use_multi_taper (bool): If True, PSD estimates use the multitaper method.
+            taper_function (str): Taper family to use when use_multi_taper is True.
+            number_of_tapers (int): Number of tapers (Kmax) to use when use_multi_taper is True.
         """
 
         metric_calculator = MetricCalculator(self)
         metric_calculator.setup_frequency()
-        metric_calculator.calculate_metrics()
+        metric_calculator.calculate_metrics(use_multi_taper, taper_function, number_of_tapers)
 
     def post_processing(self, use_post_processing=False):
         """

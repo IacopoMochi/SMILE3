@@ -1,3 +1,4 @@
+import os
 from functools import partial
 from pathlib import Path
 
@@ -12,9 +13,10 @@ from app.controllers.table_controller import TableController
 from app.utils.display_calculation_result_images import ResultImagesManager
 from app.view.display_image import ImageDisplayManager
 from app.controllers.folder_image_loader import FolderImageLoader
-from app.controllers.processing_controller import ProcessingController
+from app.controllers.processing_controller import ProcessingController, METRIC_ATTRIBUTE_BY_LABEL
 from app.models.average_image import AverageImage
 from app.controllers.data_export_controller import DataExporter
+from app.utils.table_clipboard import enable_copy_to_clipboard
 
 
 
@@ -59,10 +61,21 @@ class MainWindow(QtWidgets.QMainWindow):
         self.push_button_process_images = self.findChild(QtWidgets.QPushButton, "process_lines_button")
         self.push_button_recalculate_metrics = self.findChild(QtWidgets.QPushButton, "recalculate_metrics_button")
         self.push_button_auto_threshold = self.findChild(QtWidgets.QPushButton, "auto_threshold_button")
+        self.push_button_discrete_auto_threshold = self.findChild(QtWidgets.QPushButton, "discrete_auto_threshold_button")
+        self.push_button_optimize_threshold = self.findChild(QtWidgets.QPushButton, "optimize_threshold_button")
+        self.optimize_metric_combo = self.findChild(QtWidgets.QComboBox, "optimize_metric_combo")
+        self.optimize_metric_combo.addItems(list(METRIC_ATTRIBUTE_BY_LABEL.keys()))
+        self.optimize_threshold_min = self.findChild(QtWidgets.QLineEdit, "optimize_threshold_min_line_edit")
+        self.optimize_threshold_max = self.findChild(QtWidgets.QLineEdit, "optimize_threshold_max_line_edit")
+        self.optimize_threshold_min.setValidator(QDoubleValidator(0.0, 1.0, 4))
+        self.optimize_threshold_max.setValidator(QDoubleValidator(0.0, 1.0, 4))
         self.push_button_process_images.setEnabled(False)
         self.push_button_recalculate_metrics.setEnabled(False)
         self.push_button_auto_threshold.setEnabled(False)
+        self.push_button_discrete_auto_threshold.setEnabled(False)
+        self.push_button_optimize_threshold.setEnabled(False)
         self.table = self.findChild(QtWidgets.QTableWidget, "linesTable")
+        enable_copy_to_clipboard(self.table)
         self.widget_parameters_tab = self.findChild(PlotWidget, "line_image_view_parameters")
         self.widget_lines_tab = self.findChild(PlotWidget, "line_image_view")
         self.widget_metric_tab = self.findChild(PlotWidget, "metric_plot")
@@ -88,6 +101,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.DisplayDataUnbiased = self.findChild(QtWidgets.QCheckBox,"metric_data_unbiased")
         self.DisplayFitUnbiased = self.findChild(QtWidgets.QCheckBox,"metric_model_fit_unbiased")
         self.MaxEdgeSpike = self.findChild(QtWidgets.QLineEdit,"MaxSpike")
+        self.batch_mode_checkbox = self.findChild(QtWidgets.QCheckBox, "checkBox_4")
 
     def init_ui_for_roi(self) -> None:
 
@@ -103,9 +117,11 @@ class MainWindow(QtWidgets.QMainWindow):
         """
 
         self.push_button_image_folder.pressed.connect(self.prepare_image)
-        self.push_button_process_images.pressed.connect(partial(self.process_image, recalculate_metrics=False))
+        self.push_button_process_images.pressed.connect(self.on_process_images_pressed)
         self.push_button_recalculate_metrics.pressed.connect(partial(self.process_image, recalculate_metrics=True))
-        self.push_button_auto_threshold.pressed.connect(self.auto_threshold)
+        self.push_button_auto_threshold.pressed.connect(self.on_auto_threshold_pressed)
+        self.push_button_discrete_auto_threshold.pressed.connect(self.on_discrete_auto_threshold_pressed)
+        self.push_button_optimize_threshold.pressed.connect(self.on_optimize_threshold_pressed)
 
         #self.table.cell.connect(self.display_corresponding_images)
         self.table.itemSelectionChanged.connect(self.display_corresponding_images)
@@ -155,18 +171,108 @@ class MainWindow(QtWidgets.QMainWindow):
     def prepare_image(self) -> None:
         """
         Loads images from a folder and updates the UI with loaded images.
+
+        Only the files directly inside the selected folder are loaded - subfolders
+        are never scanned here. In batch mode, each subfolder is instead discovered
+        and processed independently later, in process_folder_batch().
         """
 
         self.clean_tab()
-        self.image_loader.load_images_from_folder()
+        self.image_loader.load_images_from_folder(recursive=False)
         for image in self.images_list.images_list:
             self.image_display_manager.display_image_on_parameters_tab(image)
             self.image_display_manager.set_roi(self.x1_widget, self.x2_widget, self.y1_widget, self.y2_widget)
             self.image_display_manager.display_image_on_lines_tab(image)
         self.table_controller.update_with_image(self.images_list)
+        self.push_button_discrete_auto_threshold.setEnabled(bool(self.images_list.images_list))
 
-        if self.images_list.images_list:
+        if self.batch_mode_checkbox.isChecked():
+            subfolders = self.image_loader.get_image_subfolders(self.image_loader.folder_path)
+            if subfolders:
+                self.push_button_process_images.setEnabled(True)
+                self.status_label.setText(f"Batch mode: {len(subfolders)} folder(s) with images found.")
+            else:
+                self.show_error_message(f"No images found under {self.image_loader.folder_path}")
+        elif self.images_list.images_list:
             self.push_button_process_images.setEnabled(True)
+        else:
+            self.show_error_message(
+                f"No images found directly in {self.image_loader.folder_path}. "
+                "Enable batch mode to include subfolders."
+            )
+
+    def on_process_images_pressed(self) -> None:
+        """
+        Handles the "Process Images" button: runs batch mode across subfolders
+        if the batch mode checkbox is ticked, otherwise processes the currently
+        loaded images as usual.
+        """
+
+        if self.batch_mode_checkbox.isChecked():
+            self.process_folder_batch(auto_threshold=False)
+        else:
+            self.process_image(recalculate_metrics=False)
+
+    def on_auto_threshold_pressed(self) -> None:
+        """
+        Handles the "Auto Threshold" button: runs batch mode across subfolders
+        if the batch mode checkbox is ticked, otherwise auto-calibrates the
+        threshold for the currently loaded images as usual.
+        """
+
+        if self.batch_mode_checkbox.isChecked():
+            self.process_folder_batch(auto_threshold=True)
+        else:
+            self.auto_threshold()
+
+    def process_folder_batch(self, auto_threshold: bool) -> None:
+        """
+        Recursively sweeps every subfolder (of the folder selected via "Select
+        images folder") that directly contains images, treating each one as an
+        independent image set: loads just that subfolder's images, processes them
+        (or auto-calibrates the threshold) exactly as the single-folder workflow
+        does, and exports the results to an xlsx file in that same subfolder -
+        named "<subfolder>_threshold_<value>.xlsx" or "<subfolder>_auto_threshold.xlsx",
+        matching the naming used for manual single-folder exports.
+
+        Args:
+            auto_threshold (bool): If True, calibrates the threshold per subfolder
+                (like the "Auto Threshold" button). If False, processes at the
+                threshold currently set in the threshold field (like "Process Images").
+        """
+
+        root_folder = self.image_loader.folder_path
+        if not root_folder:
+            self.show_error_message("Select an image folder before running batch mode.")
+            return
+
+        subfolders = self.image_loader.get_image_subfolders(root_folder)
+        if not subfolders:
+            self.show_error_message(f"No images found under {root_folder}")
+            return
+
+        for subfolder in subfolders:
+            self.status_label.setText(f"Batch: {os.path.basename(subfolder)}")
+            QtWidgets.QApplication.processEvents()
+
+            self.clean_tab()
+            self.image_loader.load_images_from_path(subfolder, recursive=False)
+            self.table_controller.update_with_image(self.images_list)
+            if not self.images_list.images_list:
+                continue
+
+            if auto_threshold:
+                self.auto_threshold()
+                suffix = "auto_threshold"
+            else:
+                self.process_image(recalculate_metrics=False)
+                suffix = f"threshold_{self.threshold_line_edit.text()}"
+
+            folder_name = os.path.basename(os.path.normpath(subfolder))
+            output_path = os.path.join(subfolder, f"{folder_name}_{suffix}.xlsx")
+            self.data_exporter.export_data_to_file(output_path)
+
+        self.status_label.setText('Ready')
 
     def process_image(self, recalculate_metrics=False) -> None:
         """
@@ -209,13 +315,115 @@ class MainWindow(QtWidgets.QMainWindow):
                     QtWidgets.QApplication.processEvents()
 
         self.average_image = AverageImage(self.images_list, self.table)
-        self.average_image.prepare_average_image()
+        self.average_image.prepare_average_image(
+            use_multi_taper=self.radioButton_26.isChecked(),
+            taper_function=self.comboBox_2.currentText(),
+            number_of_tapers=int(self.lineEdit_16.text()),
+        )
         self.table_controller.add_average_image(self.average_image)
         self.result_images_manager.display_plot_on_metric_tab(self.average_image.image)
         QtWidgets.QApplication.processEvents()
         self.push_button_process_images.setEnabled(True)
         self.push_button_recalculate_metrics.setEnabled(True)
         self.push_button_auto_threshold.setEnabled(True)
+        self.push_button_discrete_auto_threshold.setEnabled(True)
+        self.push_button_optimize_threshold.setEnabled(True)
+        self.status_label.setText('Ready')
+
+    def on_discrete_auto_threshold_pressed(self) -> None:
+        """
+        Handles the "Discrete Auto Threshold" button: computes a single target CD (half the
+        average pitch across selected images), then independently calibrates each selected
+        image's own threshold so its CD matches that shared target.
+        """
+
+        self.push_button_discrete_auto_threshold.setEnabled(False)
+
+        if self.processing_controller.has_unprocessed_selected_images():
+            self.threshold_line_edit.setText("0.5")
+            self.process_image(recalculate_metrics=False)
+            self.push_button_discrete_auto_threshold.setEnabled(False)
+
+        try:
+            target_cd, candidate_images = self.processing_controller.compute_target_cd()
+        except RuntimeError as e:
+            self.show_error_message(str(e))
+            self.push_button_discrete_auto_threshold.setEnabled(True)
+            return
+
+        self.processing_controller.number_selected_images = len(candidate_images)
+        self.processing_controller.set_up_progress_bar()
+
+        for number_processed_images, image in enumerate(candidate_images, start=1):
+            self.processing_controller.calibrate_threshold_for_image(image, target_cd)
+
+            self.table_controller.update_with_processed_image(image)
+            self.processing_controller.update_progress_bar(number_processed_images)
+            self.result_images_manager.display_profiles_on_lines_tab(image)
+            self.result_images_manager.display_profiles_on_parameters_tab(image)
+            self.result_images_manager.display_plot_on_metric_tab(image)
+            QtWidgets.QApplication.processEvents()
+
+        self.average_image = AverageImage(self.images_list, self.table)
+        self.average_image.prepare_average_image(
+            use_multi_taper=self.radioButton_26.isChecked(),
+            taper_function=self.comboBox_2.currentText(),
+            number_of_tapers=int(self.lineEdit_16.text()),
+        )
+        self.table_controller.add_average_image(self.average_image)
+        self.result_images_manager.display_plot_on_metric_tab(self.average_image.image)
+        QtWidgets.QApplication.processEvents()
+
+        self.push_button_discrete_auto_threshold.setEnabled(True)
+        self.status_label.setText('Ready')
+
+    def on_optimize_threshold_pressed(self) -> None:
+        """
+        Handles the "Optimize Threshold" button: for each selected, already-processed image,
+        finds (independently) the threshold value that minimizes the metric chosen in the
+        combo box, and refreshes the table/plots with the result.
+        """
+
+        metric_attribute = METRIC_ATTRIBUTE_BY_LABEL[self.optimize_metric_combo.currentText()]
+
+        try:
+            threshold_min = float(self.optimize_threshold_min.text())
+            threshold_max = float(self.optimize_threshold_max.text())
+        except ValueError:
+            self.show_error_message("Threshold min/max must be valid numbers.")
+            return
+        if not (0.0 <= threshold_min < threshold_max <= 1.0):
+            self.show_error_message("Threshold min must be less than max, both between 0 and 1.")
+            return
+
+        self.push_button_optimize_threshold.setEnabled(False)
+
+        candidate_images = self.processing_controller.get_selected_processed_images()
+        self.processing_controller.number_selected_images = len(candidate_images)
+        self.processing_controller.set_up_progress_bar()
+
+        for number_processed_images, image in enumerate(candidate_images, start=1):
+            self.processing_controller.optimize_threshold_for_image(
+                image, metric_attribute, bounds=(threshold_min, threshold_max))
+
+            self.table_controller.update_with_processed_image(image)
+            self.processing_controller.update_progress_bar(number_processed_images)
+            self.result_images_manager.display_profiles_on_lines_tab(image)
+            self.result_images_manager.display_profiles_on_parameters_tab(image)
+            self.result_images_manager.display_plot_on_metric_tab(image)
+            QtWidgets.QApplication.processEvents()
+
+        self.average_image = AverageImage(self.images_list, self.table)
+        self.average_image.prepare_average_image(
+            use_multi_taper=self.radioButton_26.isChecked(),
+            taper_function=self.comboBox_2.currentText(),
+            number_of_tapers=int(self.lineEdit_16.text()),
+        )
+        self.table_controller.add_average_image(self.average_image)
+        self.result_images_manager.display_plot_on_metric_tab(self.average_image.image)
+        QtWidgets.QApplication.processEvents()
+
+        self.push_button_optimize_threshold.setEnabled(True)
         self.status_label.setText('Ready')
 
     def auto_threshold(self) -> None:
@@ -271,7 +479,11 @@ class MainWindow(QtWidgets.QMainWindow):
 
         else:
             average_image = AverageImage(self.images_list, self.table)
-            average_image.prepare_average_image()
+            average_image.prepare_average_image(
+                use_multi_taper=self.radioButton_26.isChecked(),
+                taper_function=self.comboBox_2.currentText(),
+                number_of_tapers=int(self.lineEdit_16.text()),
+            )
             self.widget_parameters_tab.clear()
             self.widget_lines_tab.clear()
             if hasattr(average_image,"image"):

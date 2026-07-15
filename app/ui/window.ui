@@ -46,7 +46,14 @@
           <item>
            <layout class="QHBoxLayout" name="horizontalLayout_2">
             <item>
-             <widget class="PlotWidget" name="metric_plot"/>
+             <widget class="PlotWidget" name="metric_plot">
+             <property name="minimumSize">
+              <size>
+               <width>500</width>
+               <height>300</height>
+              </size>
+             </property>
+            </widget>
             </item>
             <item>
              <spacer name="verticalSpacer">
@@ -440,6 +447,61 @@
                 </property>
                </widget>
               </item>
+              <item>
+               <widget class="QPushButton" name="discrete_auto_threshold_button">
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="text">
+                 <string>Discrete Auto Threshold</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_optimize_threshold_bounds">
+                <item>
+                 <widget class="QLabel" name="label_optimize_threshold_min">
+                  <property name="text">
+                   <string>Min</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLineEdit" name="optimize_threshold_min_line_edit">
+                  <property name="text">
+                   <string>0.3</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="label_optimize_threshold_max">
+                  <property name="text">
+                   <string>Max</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLineEdit" name="optimize_threshold_max_line_edit">
+                  <property name="text">
+                   <string>0.7</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <widget class="QComboBox" name="optimize_metric_combo"/>
+              </item>
+              <item>
+               <widget class="QPushButton" name="optimize_threshold_button">
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="text">
+                 <string>Optimize Threshold</string>
+                </property>
+               </widget>
+              </item>
              </layout>
             </item>
            </layout>
@@ -492,12 +554,22 @@
             </column>
             <column>
              <property name="text">
+              <string>Standard LWR</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
               <string>Unbiased LWR </string>
              </property>
             </column>
             <column>
              <property name="text">
               <string>Unbiased LWR fit</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Standard LER</string>
              </property>
             </column>
             <column>
@@ -510,12 +582,26 @@
               <string>Unbiased LER fit</string>
              </property>
             </column>
-            <column/>
-            <column/>
-            <column/>
-            <column/>
-            <column/>
-            <column/>
+            <column>
+             <property name="text">
+              <string>Standard leading-edge LER</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Unbiased leading-edge LER fit</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Standard trailing-edge LER</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Unbiased trailing-edge LER fit</string>
+             </property>
+            </column>
             <column/>
             <column/>
            </widget>
@@ -1011,7 +1097,7 @@
                <item row="6" column="1">
                 <widget class="QLineEdit" name="profileSmoothingSigma_line_edit">
                  <property name="text">
-                  <string>4</string>
+                  <string>5</string>
                  </property>
                 </widget>
                </item>
@@ -1241,7 +1327,33 @@
               <string>Edge distortion correction</string>
              </property>
              <property name="checked">
-              <bool>true</bool>
+              <bool>false</bool>
+             </property>
+            </widget>
+            <widget class="QLabel" name="label_distortion_length_scale">
+             <property name="geometry">
+              <rect>
+               <x>20</x>
+               <y>55</y>
+               <width>240</width>
+               <height>20</height>
+              </rect>
+             </property>
+             <property name="text">
+              <string>Trend length scale (x profile length)</string>
+             </property>
+            </widget>
+            <widget class="QLineEdit" name="distortion_length_scale_fraction">
+             <property name="geometry">
+              <rect>
+               <x>270</x>
+               <y>55</y>
+               <width>53</width>
+               <height>21</height>
+              </rect>
+             </property>
+             <property name="text">
+              <string>0.5</string>
              </property>
             </widget>
            </widget>

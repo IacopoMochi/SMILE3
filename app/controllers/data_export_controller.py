@@ -3,6 +3,7 @@ import os
 from PyQt6 import QtWidgets
 from app.models.images_list import ImagesList
 from app.models.average_image import AverageImage
+from app.models.image_container import Image
 from PyQt6.QtCore import QSettings
 import pandas as pd
 import numpy as np
@@ -146,11 +147,31 @@ class DataExporter:
         return metrics
 
     def export_data(self):
+        filename = self.select_target_file()
+        self.export_data_to_file(filename)
 
+    @staticmethod
+    def _sheet_name(image: Image, suffix: str) -> str:
+        """
+        Builds an Excel-legal worksheet name for the given image and suffix (e.g. ' - PSD').
+
+        Excel caps worksheet names at 31 characters and forbids the characters []:*?/\\, so
+        long image file names are truncated and those characters stripped. The image's id is
+        prefixed so truncated names stay unique even when file names only differ near the end
+        (e.g. "...-s12-1.tif" vs "...-s12-2.tif").
+        """
+
+        base_name = os.path.splitext(image.file_name)[0]
+        for forbidden_char in '[]:*?/\\':
+            base_name = base_name.replace(forbidden_char, '_')
+        base_name = f"{image.id}-{base_name}"
+
+        max_base_length = 31 - len(suffix)
+        return base_name[:max_base_length] + suffix
+
+    def export_data_to_file(self, filename: str) -> None:
         line_metrics = pd.DataFrame(self.gather_data_for_exporting())
         parameters = pd.DataFrame(self.gather_parameter_for_exporting())
-
-        filename = self.select_target_file()
 
         with pd.ExcelWriter(filename, engine='xlsxwriter') as writer:
             line_metrics.to_excel(writer, sheet_name='Line_Metrics')
@@ -158,6 +179,8 @@ class DataExporter:
             writer.sheets["Line_Metrics"].autofit()
             writer.sheets["Parameters"].autofit()
             for processed_image in self.images_list.images_list:
+                if not processed_image.processed:
+                    continue
 
                 # Collect HHCF data
                 height_height_correlation_function_data = {
@@ -185,12 +208,12 @@ class DataExporter:
                     "PSD_LER_Trailing Edge fit_unbiased": processed_image.LER_Trailing_PSD_fit_unbiased
                 }
                 if self.window.export_PSD_CheckBox.isChecked():
-                    pd.DataFrame(power_spectral_density_data).to_excel(writer,
-                                                                       sheet_name=processed_image.file_name + ' - PSD')
-                    writer.sheets[processed_image.file_name + ' - PSD'].autofit()
-                    pd.DataFrame(height_height_correlation_function_data).to_excel(writer,
-                                                                       sheet_name=processed_image.file_name + ' - HHCF')
-                    writer.sheets[processed_image.file_name + ' - HHCF'].autofit()
+                    psd_sheet_name = self._sheet_name(processed_image, ' - PSD')
+                    hhcf_sheet_name = self._sheet_name(processed_image, ' - HHCF')
+                    pd.DataFrame(power_spectral_density_data).to_excel(writer, sheet_name=psd_sheet_name)
+                    writer.sheets[psd_sheet_name].autofit()
+                    pd.DataFrame(height_height_correlation_function_data).to_excel(writer, sheet_name=hhcf_sheet_name)
+                    writer.sheets[hhcf_sheet_name].autofit()
 
                 if self.window.export_edges_CheckBox.isChecked():
                     # Collect Edges Profiles
@@ -199,12 +222,12 @@ class DataExporter:
                     edges = np.empty((leading_edges.shape[0], leading_edges.shape[1] + trailing_edges.shape[1]), dtype=leading_edges.dtype)
                     edges[:, ::2] = leading_edges
                     edges[:, 1::2] = trailing_edges
-                    pd.DataFrame(edges).to_excel(writer, sheet_name=processed_image.file_name + ' - Edges', startrow=2, header=False)
+                    sheet_name = self._sheet_name(processed_image, ' - Edges')
+                    pd.DataFrame(edges).to_excel(writer, sheet_name=sheet_name, startrow=2, header=False)
                     workbook = writer.book
                     cell_line_format = workbook.add_format()
                     cell_line_format.set_align('center')
                     cell_line_format.set_bold()
-                    sheet_name = processed_image.file_name + ' - Edges'
                     worksheet = writer.sheets[sheet_name]
                     number_of_edges = np.size(edges,1)
                     worksheet.write(0,0,'Line')
