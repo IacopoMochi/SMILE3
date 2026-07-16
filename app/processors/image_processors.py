@@ -84,8 +84,8 @@ class PreProcessor:
         image = self.crop_and_rotate_image()
 
         image_mean = np.mean(medfilt2d(image, kernel_size=3))
-        image_max = np.mean(image[image > image_mean])
-        image_min = np.mean(image[image < image_mean])
+        image_max = np.mean(image[image > image_mean]) * self.image.parameters["Tmax"]
+        image_min = np.mean(image[image < image_mean]) * self.image.parameters["Tmin"]
         image_normalized = (image - image_min) / (image_max - image_min)
         image_normalized[image_normalized < 0] = 0
         if self.image.parameters["SaveDiagnostics"]:

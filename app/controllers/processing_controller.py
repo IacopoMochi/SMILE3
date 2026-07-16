@@ -1,3 +1,5 @@
+import time
+
 import numpy as np
 from PyQt6.QtCore import Qt
 from PyQt6 import QtWidgets
@@ -35,6 +37,26 @@ class ProcessingController:
         self.images_list = images_list
         self.table = table
         self.number_selected_images = None
+        self.paused = False
+        self.stop_requested = False
+
+    def checkpoint(self) -> bool:
+        """
+        Per-iteration pause/stop checkpoint for the processing loops.
+
+        Pumps the Qt event queue once (so button clicks/UI repaints keep happening, same as
+        the plain processEvents() call this replaces), then, if paused, spin-waits until either
+        resumed or stopped. Stop always wins even mid-pause, since it flips the loop condition.
+
+        Returns:
+            bool: True if the caller's loop should stop (break) now.
+        """
+
+        QtWidgets.QApplication.processEvents()
+        while self.paused and not self.stop_requested:
+            QtWidgets.QApplication.processEvents()
+            time.sleep(0.05)
+        return self.stop_requested
 
     def set_up_progress_bar(self) -> None:
         """

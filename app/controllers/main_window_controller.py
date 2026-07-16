@@ -1,5 +1,4 @@
 import os
-from functools import partial
 from pathlib import Path
 
 from PyQt6 import QtWidgets, uic
@@ -74,6 +73,12 @@ class MainWindow(QtWidgets.QMainWindow):
         self.push_button_auto_threshold.setEnabled(False)
         self.push_button_discrete_auto_threshold.setEnabled(False)
         self.push_button_optimize_threshold.setEnabled(False)
+        self.push_button_pause = self.findChild(QtWidgets.QPushButton, "pushButton_6")
+        self.push_button_resume = self.findChild(QtWidgets.QPushButton, "pushButton_8")
+        self.push_button_stop = self.findChild(QtWidgets.QPushButton, "pushButton_7")
+        self.push_button_pause.setEnabled(False)
+        self.push_button_resume.setEnabled(False)
+        self.push_button_stop.setEnabled(False)
         self.table = self.findChild(QtWidgets.QTableWidget, "linesTable")
         enable_copy_to_clipboard(self.table)
         self.widget_parameters_tab = self.findChild(PlotWidget, "line_image_view_parameters")
@@ -86,6 +91,10 @@ class MainWindow(QtWidgets.QMainWindow):
         self.edge_search_CD_fraction = self.findChild(QtWidgets.QRadioButton, "CDfraction_button")
         self.pixel_size = self.findChild(QtWidgets.QLineEdit, "pixelSize_line_edit")
         self.pixel_size.setValidator(QDoubleValidator())
+        self.t_max = self.findChild(QtWidgets.QLineEdit, "t_max_line_edit")
+        self.t_min = self.findChild(QtWidgets.QLineEdit, "t_min_line_edit")
+        self.t_max.setValidator(QDoubleValidator())
+        self.t_min.setValidator(QDoubleValidator())
 
         self.LineEdgePSD = self.findChild(QtWidgets.QRadioButton, "LineEdgePSD")
         self.LineWidthPSD = self.findChild(QtWidgets.QRadioButton, "LineWidthPSD")
@@ -118,10 +127,13 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.push_button_image_folder.pressed.connect(self.prepare_image)
         self.push_button_process_images.pressed.connect(self.on_process_images_pressed)
-        self.push_button_recalculate_metrics.pressed.connect(partial(self.process_image, recalculate_metrics=True))
+        self.push_button_recalculate_metrics.pressed.connect(self.on_recalculate_pressed)
         self.push_button_auto_threshold.pressed.connect(self.on_auto_threshold_pressed)
         self.push_button_discrete_auto_threshold.pressed.connect(self.on_discrete_auto_threshold_pressed)
         self.push_button_optimize_threshold.pressed.connect(self.on_optimize_threshold_pressed)
+        self.push_button_pause.pressed.connect(self.on_pause_pressed)
+        self.push_button_resume.pressed.connect(self.on_resume_pressed)
+        self.push_button_stop.pressed.connect(self.on_stop_pressed)
 
         #self.table.cell.connect(self.display_corresponding_images)
         self.table.itemSelectionChanged.connect(self.display_corresponding_images)
@@ -201,6 +213,75 @@ class MainWindow(QtWidgets.QMainWindow):
                 "Enable batch mode to include subfolders."
             )
 
+    def _set_processing_controls_running(self) -> None:
+        """
+        Puts the UI into "a process is running" state: disables all five processing-trigger
+        buttons (Start Processing, Recalculate, Auto Threshold, Discrete Auto Threshold,
+        Optimize Threshold) so a paused run can't be re-entered through another trigger,
+        enables Stop and Pause, disables Resume, and clears any stale pause/stop flags left
+        over from a previous run.
+        """
+
+        self.processing_controller.paused = False
+        self.processing_controller.stop_requested = False
+        self.push_button_process_images.setEnabled(False)
+        self.push_button_recalculate_metrics.setEnabled(False)
+        self.push_button_auto_threshold.setEnabled(False)
+        self.push_button_discrete_auto_threshold.setEnabled(False)
+        self.push_button_optimize_threshold.setEnabled(False)
+        self.push_button_pause.setEnabled(True)
+        self.push_button_resume.setEnabled(False)
+        self.push_button_stop.setEnabled(True)
+
+    def _set_processing_controls_idle(self) -> None:
+        """
+        Restores the UI to its idle state after a process finishes, errors out, or is
+        stopped: re-enables the five processing-trigger buttons and disables
+        Pause/Resume/Stop.
+        """
+
+        self.processing_controller.paused = False
+        self.processing_controller.stop_requested = False
+        self.push_button_process_images.setEnabled(True)
+        self.push_button_recalculate_metrics.setEnabled(True)
+        self.push_button_auto_threshold.setEnabled(True)
+        self.push_button_discrete_auto_threshold.setEnabled(True)
+        self.push_button_optimize_threshold.setEnabled(True)
+        self.push_button_pause.setEnabled(False)
+        self.push_button_resume.setEnabled(False)
+        self.push_button_stop.setEnabled(False)
+        self.status_label.setText('Ready')
+
+    def on_pause_pressed(self) -> None:
+        """
+        Handles the "Pause" button: pauses the currently running processing loop at its
+        next per-image checkpoint.
+        """
+
+        self.processing_controller.paused = True
+        self.push_button_pause.setEnabled(False)
+        self.push_button_resume.setEnabled(True)
+
+    def on_resume_pressed(self) -> None:
+        """
+        Handles the "Resume" button: resumes a paused processing loop.
+        """
+
+        self.processing_controller.paused = False
+        self.push_button_resume.setEnabled(False)
+        self.push_button_pause.setEnabled(True)
+
+    def on_stop_pressed(self) -> None:
+        """
+        Handles the "Stop" button: requests the currently running processing loop to stop at
+        its next per-image checkpoint. Works even if the loop is currently paused.
+        """
+
+        self.processing_controller.stop_requested = True
+        self.push_button_pause.setEnabled(False)
+        self.push_button_resume.setEnabled(False)
+        self.push_button_stop.setEnabled(False)
+
     def on_process_images_pressed(self) -> None:
         """
         Handles the "Process Images" button: runs batch mode across subfolders
@@ -208,10 +289,22 @@ class MainWindow(QtWidgets.QMainWindow):
         loaded images as usual.
         """
 
+        self._set_processing_controls_running()
         if self.batch_mode_checkbox.isChecked():
             self.process_folder_batch(auto_threshold=False)
         else:
             self.process_image(recalculate_metrics=False)
+        self._set_processing_controls_idle()
+
+    def on_recalculate_pressed(self) -> None:
+        """
+        Handles the "Recalculate" button: recomputes post-processing/multi-taper/metrics for
+        already-processed selected images without re-running edge detection.
+        """
+
+        self._set_processing_controls_running()
+        self.process_image(recalculate_metrics=True)
+        self._set_processing_controls_idle()
 
     def on_auto_threshold_pressed(self) -> None:
         """
@@ -220,10 +313,12 @@ class MainWindow(QtWidgets.QMainWindow):
         threshold for the currently loaded images as usual.
         """
 
+        self._set_processing_controls_running()
         if self.batch_mode_checkbox.isChecked():
             self.process_folder_batch(auto_threshold=True)
         else:
             self.auto_threshold()
+        self._set_processing_controls_idle()
 
     def process_folder_batch(self, auto_threshold: bool) -> None:
         """
@@ -253,7 +348,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
         for subfolder in subfolders:
             self.status_label.setText(f"Batch: {os.path.basename(subfolder)}")
-            QtWidgets.QApplication.processEvents()
+            if self.processing_controller.checkpoint():
+                break
 
             self.clean_tab()
             self.image_loader.load_images_from_path(subfolder, recursive=False)
@@ -272,6 +368,9 @@ class MainWindow(QtWidgets.QMainWindow):
             output_path = os.path.join(subfolder, f"{folder_name}_{suffix}.xlsx")
             self.data_exporter.export_data_to_file(output_path)
 
+            if self.processing_controller.stop_requested:
+                break
+
         self.status_label.setText('Ready')
 
     def process_image(self, recalculate_metrics=False) -> None:
@@ -279,7 +378,6 @@ class MainWindow(QtWidgets.QMainWindow):
         Processes selected images and updates the UI with results.
         """
 
-        self.push_button_process_images.setEnabled(False)
         self.processing_controller.get_number_selected_images()
         self.processing_controller.set_up_progress_bar()
 
@@ -312,7 +410,8 @@ class MainWindow(QtWidgets.QMainWindow):
                     self.result_images_manager.display_profiles_on_lines_tab(image)
                     self.result_images_manager.display_profiles_on_parameters_tab(image)
                     self.result_images_manager.display_plot_on_metric_tab(image)
-                    QtWidgets.QApplication.processEvents()
+                    if self.processing_controller.checkpoint():
+                        break
 
         self.average_image = AverageImage(self.images_list, self.table)
         self.average_image.prepare_average_image(
@@ -323,11 +422,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.table_controller.add_average_image(self.average_image)
         self.result_images_manager.display_plot_on_metric_tab(self.average_image.image)
         QtWidgets.QApplication.processEvents()
-        self.push_button_process_images.setEnabled(True)
-        self.push_button_recalculate_metrics.setEnabled(True)
-        self.push_button_auto_threshold.setEnabled(True)
-        self.push_button_discrete_auto_threshold.setEnabled(True)
-        self.push_button_optimize_threshold.setEnabled(True)
         self.status_label.setText('Ready')
 
     def on_discrete_auto_threshold_pressed(self) -> None:
@@ -337,18 +431,20 @@ class MainWindow(QtWidgets.QMainWindow):
         image's own threshold so its CD matches that shared target.
         """
 
-        self.push_button_discrete_auto_threshold.setEnabled(False)
+        self._set_processing_controls_running()
 
         if self.processing_controller.has_unprocessed_selected_images():
             self.threshold_line_edit.setText("0.5")
             self.process_image(recalculate_metrics=False)
-            self.push_button_discrete_auto_threshold.setEnabled(False)
+            if self.processing_controller.stop_requested:
+                self._set_processing_controls_idle()
+                return
 
         try:
             target_cd, candidate_images = self.processing_controller.compute_target_cd()
         except RuntimeError as e:
             self.show_error_message(str(e))
-            self.push_button_discrete_auto_threshold.setEnabled(True)
+            self._set_processing_controls_idle()
             return
 
         self.processing_controller.number_selected_images = len(candidate_images)
@@ -362,7 +458,8 @@ class MainWindow(QtWidgets.QMainWindow):
             self.result_images_manager.display_profiles_on_lines_tab(image)
             self.result_images_manager.display_profiles_on_parameters_tab(image)
             self.result_images_manager.display_plot_on_metric_tab(image)
-            QtWidgets.QApplication.processEvents()
+            if self.processing_controller.checkpoint():
+                break
 
         self.average_image = AverageImage(self.images_list, self.table)
         self.average_image.prepare_average_image(
@@ -374,8 +471,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.result_images_manager.display_plot_on_metric_tab(self.average_image.image)
         QtWidgets.QApplication.processEvents()
 
-        self.push_button_discrete_auto_threshold.setEnabled(True)
-        self.status_label.setText('Ready')
+        self._set_processing_controls_idle()
 
     def on_optimize_threshold_pressed(self) -> None:
         """
@@ -396,7 +492,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.show_error_message("Threshold min must be less than max, both between 0 and 1.")
             return
 
-        self.push_button_optimize_threshold.setEnabled(False)
+        self._set_processing_controls_running()
 
         candidate_images = self.processing_controller.get_selected_processed_images()
         self.processing_controller.number_selected_images = len(candidate_images)
@@ -411,7 +507,8 @@ class MainWindow(QtWidgets.QMainWindow):
             self.result_images_manager.display_profiles_on_lines_tab(image)
             self.result_images_manager.display_profiles_on_parameters_tab(image)
             self.result_images_manager.display_plot_on_metric_tab(image)
-            QtWidgets.QApplication.processEvents()
+            if self.processing_controller.checkpoint():
+                break
 
         self.average_image = AverageImage(self.images_list, self.table)
         self.average_image.prepare_average_image(
@@ -423,8 +520,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.result_images_manager.display_plot_on_metric_tab(self.average_image.image)
         QtWidgets.QApplication.processEvents()
 
-        self.push_button_optimize_threshold.setEnabled(True)
-        self.status_label.setText('Ready')
+        self._set_processing_controls_idle()
 
     def auto_threshold(self) -> None:
         """
@@ -434,15 +530,15 @@ class MainWindow(QtWidgets.QMainWindow):
         images with the calibrated threshold.
         """
 
-        self.push_button_auto_threshold.setEnabled(False)
         self.threshold_line_edit.setText("0.5")
         self.process_image(recalculate_metrics=False)
+        if self.processing_controller.stop_requested:
+            return
 
         try:
             self.processing_controller.auto_threshold()
         except RuntimeError as e:
             self.show_error_message(str(e))
-            self.push_button_auto_threshold.setEnabled(True)
             return
 
         self.process_image(recalculate_metrics=False)
@@ -493,6 +589,11 @@ class MainWindow(QtWidgets.QMainWindow):
         """
         Check if any image is selected. If not, disable the process button.
         """
+
+        if self.push_button_stop.isEnabled():
+            # A process is currently running/paused (Stop is only enabled then) - table
+            # updates fired from within that run must not re-enable the trigger buttons.
+            return
 
         any_selected = False
         for image in self.images_list.images_list:

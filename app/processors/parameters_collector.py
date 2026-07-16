@@ -38,7 +38,9 @@ def gather_parameters(window, image: Image) -> None:
                   'Alpha': np.double(window.alpha.text()),
                   'PSD_model': window.PSD_model.currentText(),
                   'Spike_Threshold': int(window.MaxEdgeSpike.text()),
-                  'SaveDiagnostics': window.execute_diagnostics.isChecked()
+                  'SaveDiagnostics': window.execute_diagnostics.isChecked(),
+                  'Tmax': np.double(window.t_max_line_edit.text()),
+                  'Tmin': np.double(window.t_min_line_edit.text())
                   }
     image.parameters = parameters
 
