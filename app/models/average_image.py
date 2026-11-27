@@ -76,17 +76,29 @@ class AverageImage:
             self.image.number_of_lines = np.size(self.image.consolidated_leading_edges, 0)
             self.image.average_frequency = frequency_set.pop()
 
-    def calculate_metrics(self) -> None:
+    def calculate_metrics(self, use_multi_taper: bool = False, taper_function: str = 'Slepian',
+                           number_of_tapers: int = 4) -> None:
         """
         Calculates metrics for the average image using the MetricCalculator class.
+
+        Args:
+            use_multi_taper (bool): If True, PSD estimates use the multitaper method.
+            taper_function (str): Taper family to use when use_multi_taper is True.
+            number_of_tapers (int): Number of tapers (Kmax) to use when use_multi_taper is True.
         """
         if hasattr(self,'image'):
-            MetricCalculator(self.image).calculate_metrics()
+            MetricCalculator(self.image).calculate_metrics(use_multi_taper, taper_function, number_of_tapers)
 
-    def prepare_average_image(self) -> None:
+    def prepare_average_image(self, use_multi_taper: bool = False, taper_function: str = 'Slepian',
+                               number_of_tapers: int = 4) -> None:
         """
         Prepares the average image by calling gathering edges and calculating metrics functions.
+
+        Args:
+            use_multi_taper (bool): If True, PSD estimates use the multitaper method.
+            taper_function (str): Taper family to use when use_multi_taper is True.
+            number_of_tapers (int): Number of tapers (Kmax) to use when use_multi_taper is True.
         """
 
         self.gather_edges()
-        self.calculate_metrics()
+        self.calculate_metrics(use_multi_taper, taper_function, number_of_tapers)

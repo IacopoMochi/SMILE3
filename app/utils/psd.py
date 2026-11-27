@@ -15,7 +15,7 @@ def Palasantzas_2_beta(image, PSD: np.ndarray) -> Tuple[List[float], List[float]
                                                       their minimum values, and their maximum values.
     """
 
-    beta = [0, 0, 0, 0]
+    beta = [0, 0, 0, 0, 0]
     parameters = image.image.parameters
     High_frequency_max = parameters["High_frequency_cut"]
     High_frequency_average = parameters["High_frequency_average"]
@@ -30,9 +30,10 @@ def Palasantzas_2_beta(image, PSD: np.ndarray) -> Tuple[List[float], List[float]
     beta[1] = correlation_length
     beta[2] = np.nanmean(PSD[High_frequency_min:-High_frequency_max])
     beta[3] = alpha
+    beta[4] = 1
 
-    beta_min = [beta[0] * 0.5, beta[1] * 0.5, 0, 0]
-    beta_max = [beta[0] * 2, beta[1] * 2, beta[2] * 2, beta[3] * 2]
+    beta_min = [beta[0] * 0.5, beta[1] * 0.5, 0, 0, 0.5]
+    beta_max = [beta[0] * 2, beta[1] * 2, beta[2] * 2, beta[3] * 2, 1.5]
 
     return beta, beta_min, beta_max
 
@@ -54,7 +55,8 @@ def Palasantzas_2_minimize(beta: List[float], freq: np.ndarray, PSD: np.ndarray)
     Lc = 1 / beta[1]
     Nl = beta[2]
     alpha = beta[3]
-    y = (Lc * sig2 / (1 + (freq * Lc) ** 2) ** (0.5 + alpha)) + np.abs(Nl)
+    a = beta[4]
+    y = (Lc * sig2 / (1 + a * (freq * Lc) ** 2) ** (0.5 + alpha)) + np.abs(Nl)
     S = np.nanmean(np.abs(PSD - y))
     return S
 
@@ -75,7 +77,8 @@ def Palasantzas_2b(freq: np.ndarray, beta: List[float]) -> np.ndarray:
     Lc = 1 / beta[1]
     Nl = beta[2]
     alpha = beta[3]
-    y = (Lc * sig2 / (1 + (freq * Lc) ** 2) ** (0.5 + alpha)) + np.abs(Nl)
+    a = beta[4]
+    y = (Lc * sig2 / (1 + a * (freq * Lc) ** 2) ** (0.5 + alpha)) + np.abs(Nl)
     return y
 
 

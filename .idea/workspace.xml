@@ -5,22 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="be48f678-d31f-4db9-ac8d-93771af2e847" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/SMILE3.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/SMILE3.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/runConfigurations/main.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/runConfigurations/main.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/controllers/data_export_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/data_export_controller.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/controllers/main_window_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/main_window_controller.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/controllers/processing_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/processing_controller.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/controllers/table_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/table_controller.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/models/image_container.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/image_container.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/controllers/folder_image_loader.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/folder_image_loader.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/models/average_image.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/average_image.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/processors/image_processors.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/processors/image_processors.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/processors/parameters_collector.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/processors/parameters_collector.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/ui/window.ui" beforeDir="false" afterPath="$PROJECT_DIR$/app/ui/window.ui" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/utils/display_calculation_result_images.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/display_calculation_result_images.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/processors_tests/test_image_processors.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/processors_tests/test_image_processors.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/utils/psd.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/psd.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,6 +27,65 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.1842032638664766" />
+      <entry key="MS500" value="2.222079704591451" />
+      <entry key="S2" value="3.6924839250877843" />
+      <entry key="S5" value="6.637109306075403" />
+      <entry key="S10" value="9.38514737929409" />
+      <entry key="S30" value="12.625422066785376" />
+      <entry key="S60" value="13.731840017664103" />
+      <entry key="M2" value="14.346476106373435" />
+      <entry key="M5" value="14.82311334127737" />
+      <entry key="M10" value="15.219429135658121" />
+      <entry key="M15" value="15.85929115927075" />
+      <entry key="M30" value="20.44278102872075" />
+      <entry key="H1" value="30.82499141156199" />
+      <entry key="H2" value="42.4634975589506" />
+      <entry key="H4" value="51.28144075517283" />
+      <entry key="D1" value="60.80819160597562" />
+      <entry key="W1" value="62.680480461929264" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="1.14786125244346" />
+      <entry key="MS500" value="2.197553688144283" />
+      <entry key="S2" value="3.6801871732184175" />
+      <entry key="S5" value="6.59466398643215" />
+      <entry key="S10" value="9.319953331711966" />
+      <entry key="S30" value="12.577891952093264" />
+      <entry key="S60" value="13.702870319263468" />
+      <entry key="M2" value="14.330479050089533" />
+      <entry key="M5" value="14.816317737180572" />
+      <entry key="M10" value="15.215958078276458" />
+      <entry key="M15" value="15.856955909954477" />
+      <entry key="M30" value="20.441588406046776" />
+      <entry key="H1" value="30.824375612386895" />
+      <entry key="H2" value="42.46317980663704" />
+      <entry key="H4" value="51.28127828998406" />
+      <entry key="D1" value="60.808163895769454" />
+      <entry key="W1" value="62.68047648574634" />
+    </decayedShown>
+  </component>
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
   &quot;associatedIndex&quot;: 2
@@ -46,21 +95,30 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Python.main.executor": "Run",
-    "Python.test_Qt.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "master",
-    "last_opened_file_path": "/Users/iacopo/Documents/GitHub/SMILE3",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Python.main.executor&quot;: &quot;Run&quot;,
+    &quot;Python.process_value.executor&quot;: &quot;Run&quot;,
+    &quot;Python.scratch.executor&quot;: &quot;Run&quot;,
+    &quot;Python.slepian_test.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_Qt.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/iacopo/Documents/GitHub/SMILE3&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;vcs.Git&quot;
+  },
+  &quot;keyToStringList&quot;: {
+    &quot;com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File&quot;: [
+      &quot;JupyterPython&quot;
+    ]
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$" />
@@ -69,7 +127,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-c59985aa861c-c2ffad84badb-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-261.24374.152" />
+        <option value="bundled-python-sdk-342d7f33e45b-e0583fc556d1-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-263.7307.351" />
       </set>
     </attachedChunks>
   </component>
@@ -91,23 +149,48 @@
       <breakpoints>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/app/processors/image_processors.py</url>
-          <line>111</line>
+          <line>112</line>
           <option name="timeStamp" value="8" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/app/processors/image_processors.py</url>
-          <line>545</line>
+          <line>547</line>
           <option name="timeStamp" value="16" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/app/processors/image_processors.py</url>
-          <line>829</line>
+          <line>894</line>
           <option name="timeStamp" value="17" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/app/processors/image_processors.py</url>
-          <line>830</line>
+          <line>895</line>
           <option name="timeStamp" value="18" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/app/processors/image_processors.py</url>
+          <line>884</line>
+          <option name="timeStamp" value="19" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/app/processors/image_processors.py</url>
+          <line>875</line>
+          <option name="timeStamp" value="20" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/app/processors/image_processors.py</url>
+          <line>872</line>
+          <option name="timeStamp" value="21" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/app/utils/slepian_test.py</url>
+          <line>10</line>
+          <option name="timeStamp" value="23" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/app/processors/image_processors.py</url>
+          <line>105</line>
+          <option name="timeStamp" value="24" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

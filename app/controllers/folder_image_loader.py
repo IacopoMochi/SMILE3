@@ -14,12 +14,15 @@ class FolderImageLoader:
         images_list (ImagesList): The list to store loaded images.
         window: The main application window for user interaction.
     """
+    IMAGE_EXTENSIONS = ('.jpg', '.tiff', '.png', '.tif', '.jpeg')
+
     def __init__(self, images_list: ImagesList, window):
         self.images_list = images_list
         self.window = window
         self.settings = QSettings("PSI", "SMILE3")
+        self.folder_path = None
 
-    def load_images_from_folder(self) -> None:
+    def load_images_from_folder(self, recursive: bool = True) -> None:
         """
        Loads images from a user-specified folder into the images list.
 
@@ -27,19 +30,36 @@ class FolderImageLoader:
        and loads images with supported formats (.jpg, .tiff, .png, .tif, .jpeg).
        Gather parameters for each image and add them to the images list.
 
+       Args:
+           recursive (bool): Passed through to load_images_from_path - see there
+               for details.
+
        Raises:
            PermissionError: If there is a permission error when accessing the files.
            Exception: For any unexpected errors that occur during image loading.
        """
         folder_path = self.get_folder_path()
         self.save_last_used_directory(folder_path)
+        self.folder_path = folder_path
+        self.load_images_from_path(folder_path, recursive=recursive)
 
-        for root, dirs, files in os.walk(folder_path):
+    def load_images_from_path(self, folder_path: str, recursive: bool = True) -> None:
+        """
+        Loads images directly from a known folder path (no folder-picker dialog).
+
+        Args:
+            folder_path (str): The folder to load images from.
+            recursive (bool): If True, walks the full subtree under folder_path (the
+                normal, single-folder behavior). If False, only the files directly
+                inside folder_path are considered - used for batch mode, where each
+                subfolder is loaded and processed as its own independent image set.
+        """
+        walk = os.walk(folder_path) if recursive else [(folder_path, [], os.listdir(folder_path))]
+        for root, dirs, files in walk:
             image_id = len(self.images_list.images_list)
             for file_name in files:
-                if file_name.lower().endswith(('.jpg', '.tiff', '.png', '.tif', '.jpeg')):
+                if file_name.lower().endswith(self.IMAGE_EXTENSIONS):
                     image_object = Image(image_id, root, file_name)
-                    print(image_id)
                     try:
                         image_object.load_image()
                         gather_parameters(self.window, image_object)
@@ -51,6 +71,26 @@ class FolderImageLoader:
                     except Exception as e:
                         self.window.show_error_message(f"An unexpected error occurred: {str(e)}."
                                                        f"Make sure that you have selected at least one image to process")
+
+    def get_image_subfolders(self, folder_path: str) -> list[str]:
+        """
+        Recursively finds every directory under (and including) folder_path that
+        directly contains at least one supported image file.
+
+        Used by batch mode to treat each such directory as an independent image
+        set: loaded, processed, and exported on its own.
+
+        Args:
+            folder_path (str): The root folder to search.
+
+        Returns:
+            list[str]: Sorted list of directory paths containing images.
+        """
+        subfolders = []
+        for root, dirs, files in os.walk(folder_path):
+            if any(file_name.lower().endswith(self.IMAGE_EXTENSIONS) for file_name in files):
+                subfolders.append(root)
+        return sorted(subfolders)
 
     def get_folder_path(self) -> str:
         """

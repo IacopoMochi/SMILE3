@@ -5,6 +5,7 @@ from typing import Callable, Union, Tuple, Any, Iterable
 from numpy import ndarray
 from scipy.optimize import minimize, Bounds
 from scipy.signal import medfilt2d, find_peaks
+from scipy.signal.windows import dpss
 import numpy as np
 from skimage.transform import radon, rotate
 from scipy.optimize import curve_fit
@@ -97,7 +98,7 @@ class PreProcessor:
         Calculates histogram parameters of the normalized image.
         """
 
-        histogram_values = histogram(self.image.processed_image, 0, 1, 256)
+        histogram_values = histogram(self.image.image, 0, 255, 256)
         nonzero_histogram_values = histogram_values[histogram_values > 0]
         intensity = np.linspace(0, 1, 256)
         nonzero_intensity = intensity[histogram_values > 0]
@@ -502,6 +503,7 @@ class PostProcessor:
                 self.restore_cache()
             else:
                 self.remove_spikes()
+                self.remove_common_mode_distortion()
                 self.calculate_new_post_processed_zero_mean_edges()
                 self.store_cache()
         else:
@@ -584,6 +586,34 @@ class PostProcessor:
         self.image.consolidated_trailing_edges = spike_filtered_trailing_edges
         self.image.trailing_edges_spikes = trailing_edges_spikes
 
+    def remove_common_mode_distortion(self):
+        """
+        Removes the low-frequency distortion trend shared by all edges of the image (e.g. stage
+        drift, scan/stitching artifacts), as opposed to genuine edge roughness which is largely
+        uncorrelated between edges.
+
+        Leading and trailing edges are pooled into a single average edge, since the distortion is
+        assumed to affect both edge types the same way. That average is low-pass filtered (only
+        Fourier components with wavelength >= a user-defined fraction of the profile length are
+        kept) to obtain the common-mode trend, which is then subtracted from every individual
+        leading and trailing edge.
+        """
+
+        leading_edges = self.image.consolidated_leading_edges
+        trailing_edges = self.image.consolidated_trailing_edges
+        profile_length = leading_edges.shape[1]
+        length_scale_fraction = self.image.parameters["Distortion_correction_length_scale"]
+        length_scale = max(length_scale_fraction * profile_length, 1)
+
+        average_edge = np.mean(np.vstack((leading_edges, trailing_edges)), axis=0)
+        spectrum = np.fft.rfft(average_edge)
+        cutoff_bin = max(int(profile_length / length_scale), 1)
+        spectrum[0] = 0  # preserve the average absolute position; only remove the varying trend
+        spectrum[cutoff_bin + 1:] = 0
+        common_mode_trend = np.fft.irfft(spectrum, n=profile_length)
+
+        self.image.consolidated_leading_edges = leading_edges - common_mode_trend
+        self.image.consolidated_trailing_edges = trailing_edges - common_mode_trend
 
     def calculate_new_post_processed_zero_mean_edges(self):
         """
@@ -637,8 +667,7 @@ class MultiTaper:
         Apply multi-taper processing to the image.
 
         This method either restores the multi-taper processed edges from the cache if available,
-        or computes and stores them in the cache. It restores base attributes if multi-taper processing
-        is not applied.
+        or computes and stores them in the cache.
 
         Args:
             use_multi_taper (bool): Flag to determine if multi-taper processing should be applied.
@@ -652,8 +681,10 @@ class MultiTaper:
                 self.calculate_new_multi_taper_consolidated_edges()
                 self.calculate_new_multi_taper_zero_mean_edges()
                 self.store_cache()
-        else:
-            self.restore_base_attributes()
+        # calculate_new_multi_taper_consolidated_edges() is not implemented yet, so there is
+        # nothing multi-taper-specific to undo when disabled: leave the edges exactly as
+        # post_processing() produced them rather than resetting them to the pre-post-processing
+        # "basic" edges (restore_base_attributes() is kept below for when this is implemented).
 
     def calculate_new_multi_taper_consolidated_edges(self):
         pass  # TODO: Implement the function to apply multi-taper and save the results in the image container
@@ -788,29 +819,57 @@ class MetricCalculator:
 
         return model, model_beta, model_2
 
-    def calculate_and_fit_psd(self, input_data: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    def calculate_and_fit_psd(self, input_data: np.ndarray, use_multi_taper: bool = False,
+                               taper_function: str = 'Slepian', number_of_tapers: int = 4) -> tuple[
+        np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """
         Calculates and fits Power Spectral Density (PSD) of input data.
 
         Args:
         - input_data (np.ndarray): Input data for which PSD is to be calculated.
+        - use_multi_taper (bool): If True, estimate the PSD by averaging periodograms computed
+          with a family of orthogonal tapers (multitaper method) instead of a single rectangular
+          window. Defaults to False.
+        - taper_function (str): Which taper family to use when use_multi_taper is True. Only
+          'Slepian' (DPSS) is currently implemented.
+        - number_of_tapers (int): Number of tapers (Kmax) to use when use_multi_taper is True.
 
         Returns:
         - tuple: A tuple containing PSD, PSD fit parameters, fitted PSD, unbiased PSD,
                  and fitted unbiased PSD.
         """
 
-        # Calculate standard deviation to check
         sigma = np.mean(np.nanstd(input_data, 0))
         model, model_beta, model_2 = self.select_psd_model()
         n_points = input_data.shape[1]
-        PSD = np.nanmean(np.abs(np.fft.rfft(input_data)) ** 2, 0)
-        PSD /= n_points ** 2
+        kmax = int(number_of_tapers)
+
+        if use_multi_taper:
+            if taper_function != 'Slepian':
+                raise NotImplementedError(f"Multitaper with '{taper_function}' tapers is not implemented")
+            NW = (kmax + 1) / 2
+            tapers = dpss(n_points, NW, Kmax=kmax)  # default norm=2 -> unit-energy tapers
+            psd_per_taper = np.stack(
+                [np.abs(np.fft.rfft(input_data * taper)) ** 2 for taper in tapers]
+            )
+            PSD = np.nanmean(psd_per_taper, axis=(0, 1)) / n_points
+        else:
+            psd = np.abs(np.fft.rfft(input_data)) ** 2
+            PSD = np.nanmean(psd, 0)
+            PSD /= n_points ** 2
+
         if n_points % 2 == 0:
             PSD[1:-1] *= 2
         else:
             PSD[1:] *= 2
         PSD[0] = PSD[1]
+
+        if use_multi_taper:
+            # Each DPSS taper has a main-lobe bandwidth of ~2*NW bins, so a steep near-DC
+            # roughness peak leaks into the first few bins far more than a single rectangular
+            # window would. Flatten those bins to the first frequency past the main lobe.
+            cutoff = min(kmax + 1, len(PSD) - 1)
+            PSD[:cutoff] = PSD[cutoff]
 
         beta0, beta_min, beta_max = model_beta(self, PSD)
         bounds = Bounds(lb=beta_min, ub=beta_max)
@@ -824,6 +883,12 @@ class MetricCalculator:
         )
 
         PSD_fit_parameters = optimized_parameters['x']
+        if self.image.parameters["PSD_model"] == "Palasantzas 2":
+            sig2, inv_Lc, Nl, alpha, a = PSD_fit_parameters
+            print(
+                "Palasantzas 2 fit parameters: "
+                f"sigma^2={sig2:.6g}, Lc={1 / inv_Lc:.6g}, Nl={Nl:.6g}, alpha={alpha:.6g}, a={a:.6g}"
+            )
         PSD_fit = model_2(self.image.frequency, optimized_parameters['x'])
         beta = PSD_fit_parameters.copy()
         PSD_unbiased = PSD - beta[2]
@@ -838,9 +903,15 @@ class MetricCalculator:
 
         return PSD, PSD_fit_parameters, PSD_fit, PSD_unbiased, PSD_fit_unbiased, unbiased_sigma, biased_sigma, sigma_standard, unbiased_sigma_fit
 
-    def calculate_metrics(self) -> None:
+    def calculate_metrics(self, use_multi_taper: bool = False, taper_function: str = 'Slepian',
+                           number_of_tapers: int = 4) -> None:
         """
         Calculates various metrics related to edge profiles and PSD (Power Spectral Density).
+
+        Args:
+        - use_multi_taper (bool): If True, PSD estimates use the multitaper method.
+        - taper_function (str): Taper family to use when use_multi_taper is True.
+        - number_of_tapers (int): Number of tapers (Kmax) to use when use_multi_taper is True.
         """
         # CD and pitch
         self.image.critical_dimension = self.image.consolidated_trailing_edges - self.image.consolidated_leading_edges
@@ -865,7 +936,8 @@ class MetricCalculator:
          self.image.unbiased_LWR,
          self.image.biased_LWR,
          self.image.standard_LWR,
-         self.image.unbiased_LWR_fit) = self.calculate_and_fit_psd(line_width)
+         self.image.unbiased_LWR_fit) = self.calculate_and_fit_psd(
+            line_width, use_multi_taper, taper_function, number_of_tapers)
 
         # LER PSD
         all_edges = np.vstack((self.image.zero_mean_leading_edge_profiles * self.image.pixel_size,
@@ -879,7 +951,8 @@ class MetricCalculator:
          self.image.unbiased_LER,
          self.image.biased_LER,
          self.image.standard_LER,
-         self.image.unbiased_LER_fit) = self.calculate_and_fit_psd(all_edges)
+         self.image.unbiased_LER_fit) = self.calculate_and_fit_psd(
+            all_edges, use_multi_taper, taper_function, number_of_tapers)
 
         # Leading edges LER
         leading_edges = self.image.zero_mean_leading_edge_profiles * self.image.pixel_size
@@ -892,7 +965,8 @@ class MetricCalculator:
          self.image.unbiased_LER_Leading,
          self.image.biased_LER_Leading,
          self.image.standard_LER_Leading,
-         self.image.unbiased_LER_Leading_fit) = self.calculate_and_fit_psd(leading_edges)
+         self.image.unbiased_LER_Leading_fit) = self.calculate_and_fit_psd(
+            leading_edges, use_multi_taper, taper_function, number_of_tapers)
 
         # Trailing edges LER
         trailing_edges = self.image.zero_mean_trailing_edge_profiles * self.image.pixel_size
@@ -905,7 +979,8 @@ class MetricCalculator:
          self.image.unbiased_LER_Trailing,
          self.image.biased_LER_Trailing,
          self.image.standard_LER_Trailing,
-         self.image.unbiased_LER_Trailing_fit) = self.calculate_and_fit_psd(trailing_edges)
+         self.image.unbiased_LER_Trailing_fit) = self.calculate_and_fit_psd(
+            trailing_edges, use_multi_taper, taper_function, number_of_tapers)
 
         # Line width HHCF
         (self.image.LW_HHCF_fit,
